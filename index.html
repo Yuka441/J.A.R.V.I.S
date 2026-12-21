@@ -170,7 +170,7 @@ ai.limits=async()=>({webSearch:!!lerChave()});
 const estados=["All systems operational","Processing…","Speaking…","Listening…"];
 function estado(n){modo=n;$("estado").textContent=estados[n]}
 function msg(t,eu){const d=document.createElement("div");d.className="m"+(eu?" eu":"");d.textContent=t;$("log").append(d);$("log").scrollTop=1e9;return d}
-let aFalar=false,escuta=false,rec=null,acordadoAte=0;
+let lingua="en-GB",aFalar=false,escuta=false,rec=null,acordadoAte=0;
 function repouso(){estado(escuta?3:0)}
 function fim(){aFalar=false;if(escuta)acordadoAte=Date.now()+8000;repouso();ouvir()}
 let audio=null,bateria=null;
@@ -180,8 +180,8 @@ function falar(t){
   if(!voz||!window.speechSynthesis){repouso();return}
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(t.replace(/[*#_`]/g,""));
-  u.lang="en-GB";u.pitch=.85;
-  const v=speechSynthesis.getVoices();u.voice=v.find(x=>x.lang==="en-GB"&&/daniel|male|george|arthur/i.test(x.name))||v.find(x=>x.lang==="en-GB")||null;
+  u.lang=lingua;u.pitch=.85;
+  const v=speechSynthesis.getVoices();u.voice=!lingua.startsWith("en")?v.find(x=>x.lang.replace("_","-")===lingua)||v.find(x=>x.lang.slice(0,2)===lingua.slice(0,2))||null:v.find(x=>x.lang==="en-GB"&&/daniel|male|george|arthur/i.test(x.name))||v.find(x=>x.lang==="en-GB")||null;
   aFalar=true;rec?.abort();estado(2);
   u.onend=u.onerror=fim;speechSynthesis.speak(u);
 }
@@ -276,7 +276,7 @@ async function criar(q,d){
 }
 async function enviar(q){
   q=q.trim();if(!q||ocupado)return;
-  msg(q,true);$("txt").value="";
+  msg(q,true);$("txt").value="";lingua="en-GB";
   ligacao=null;const l=local(q);if(l){responder(l);if(ligacao){const k=document.createElement("a");k.href=ligacao.url;k.target="_blank";k.rel="noopener";k.textContent=ligacao.rotulo;$("log").lastChild.append(k);$("log").scrollTop=1e9}return}
   ocupado=true;estado(1);const d=msg("…");
   await aiPronta;
@@ -286,11 +286,12 @@ async function enviar(q){
   if(!lerChave()&&!temPuter()&&!/^(create|make|build|design|generate)\b/i.test(q)){const x=await livre(q);d.textContent=x;$("log").scrollTop=1e9;ocupado=false;falar(x);return}
   if(!ai){d.remove();responder("My intelligence module is unavailable in this view. I can still handle time, date, tasks and timers.");ocupado=false;return}
   const msgs=[...hist.slice(-8),{role:"user",content:q}];
-  msgs[0]={role:"user",content:"(Instructions: you are J.A.R.V.I.S., a courteous, sharp virtual assistant with dry British wit. Always reply in English, in at most 3 short sentences, no formatting, and address the person as sir.)\n"+msgs[0].content};
+  msgs[0]={role:"user",content:"(Instructions: you are J.A.R.V.I.S., a courteous, sharp virtual assistant with dry British wit. Always reply in the same language as the user's last message. Start the reply with that language's BCP-47 tag in square brackets, such as [pt-PT]. Use at most 3 short sentences, no formatting, and address the person as sir.)\n"+msgs[0].content};
   try{
     const web=/(weather|news|today|now|current|latest|price|score|search|who won)/i.test(q)&&!!(await ai.limits?.().catch(()=>null))?.webSearch;
     if(web)msgs[msgs.length-1]={role:"user",content:msgs[msgs.length-1].content+"\n(Today: "+new Date().toLocaleDateString("en-GB")+")"};
     const r=await ai(msgs,{cache:false,webSearch:web,onText:({text})=>{d.textContent=text;$("log").scrollTop=1e9}});
+    const tag=r.text.match(/^\s*\[([a-z]{2,3}(?:-[A-Za-z]{2,4})?)\]\s*/);if(tag){lingua=tag[1];r.text=r.text.slice(tag[0].length)}
     d.textContent=r.text;
     for(const f of (r.sources||[]).slice(0,3)){if(!/^https?:/.test(f.url))continue;const l=document.createElement("a");l.href=f.url;l.target="_blank";l.rel="noopener";l.textContent=f.title||f.url;d.append(l)}hist.push({role:"user",content:q},{role:"assistant",content:r.text});falar(r.text);
   }catch(e){
@@ -438,6 +439,37 @@ body.conversa canvas{height:17vh}
   const limpar=document.createElement("button");limpar.type="button";limpar.textContent="Clear chat";
   limpar.onclick=e=>{e.stopPropagation();log.textContent="";hist=[];document.body.classList.remove("conversa");try{localStorage.removeItem("conversa")}catch(x){}};
   document.querySelector("nav").prepend(limpar);
+})();
+</script>
+<script>
+(()=>{
+  const esfera=document.getElementById("orbe"),antes=esfera.onclick;
+  let gravador=null,aPedir=false;
+  esfera.onclick=async()=>{
+    if(gravador){gravador.stop();return}
+    if(aPedir||ocupado)return;
+    if(!temPuter()||!window.MediaRecorder){antes();return}
+    aPedir=true;
+    try{
+      if(escuta)$("mic").click();
+      window.speechSynthesis?.cancel();window.speechSynthesis?.speak(new SpeechSynthesisUtterance(""));aFalar=false;
+      const fluxo=await navigator.mediaDevices.getUserMedia({audio:true}),partes=[];
+      gravador=new MediaRecorder(fluxo);
+      const limite=setTimeout(()=>gravador?.stop(),12000);
+      gravador.ondataavailable=e=>partes.push(e.data);
+      gravador.onstop=async()=>{
+        clearTimeout(limite);fluxo.getTracks().forEach(p=>p.stop());
+        const tipo=gravador.mimeType||"audio/mp4";gravador=null;estado(1);
+        try{
+          const res=await puter.ai.speech2txt(new File(partes,"voz."+(tipo.includes("webm")?"webm":"mp4"),{type:tipo}));
+          const texto=(res?.text??String(res)).trim();
+          if(texto)enviar(texto);else repouso();
+        }catch(e){repouso();msg("I couldn't transcribe that, sir.")}
+      };
+      gravador.start();estado(3);bip();
+    }catch(e){gravador=null;msg("Microphone unavailable, sir. Check Safari's permissions.")}
+    finally{aPedir=false}
+  };
 })();
 </script>
 </body>
