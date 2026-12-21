@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Jarvis">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#04121c">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
 <link rel="manifest" href="manifest.json">
 <title>J.A.R.V.I.S.</title>
 <meta name="claude:search" content="A futuristic J.A.R.V.I.S.-style assistant in English. You type or say Hey Jarvis, it answers aloud, searches the web, keeps tasks and sets timers. It has an animated holographic sphere on a dark blue background.">
@@ -33,12 +33,84 @@ button{cursor:pointer;white-space:nowrap}
 input{flex:1;min-width:0}
 :focus-visible{outline:2px solid var(--glow)}
 </style>
+<style>
+body{background:radial-gradient(ellipse at 50% 18%,#0e3a54 0,var(--bg) 60%);padding:0 16px}
+header{flex-direction:column;gap:10px;padding:14px 0 10px}
+h1{font-size:1.35rem;letter-spacing:.32em;text-shadow:0 0 14px #4fd8ff88}
+header span{display:flex;gap:6px;width:100%}
+header span button{flex:1;padding:8px 4px;font-size:.8rem}
+button{border-radius:999px;background:#0a2232cc;min-height:40px}
+button:active{background:var(--line)}
+#hud{border:1px solid var(--line)!important;border-radius:12px;padding:8px 14px!important;background:#0a223280}
+#hud span:empty{display:none}
+canvas{height:28vh;filter:drop-shadow(0 0 10px #4fd8ff66)}
+#estado{font-size:.9rem}
+.m{border:1px solid var(--line);border-radius:16px 16px 16px 4px;margin:8px 15% 8px 0;width:fit-content;max-width:85%}
+.eu{border-radius:16px 16px 4px 16px;margin:8px 0 8px auto;background:#123f58}
+.m button{display:block;margin-top:8px}
+.m a{margin-top:6px}
+nav{scrollbar-width:none;padding:10px 0}
+nav button{font-size:.85rem}
+input{border-radius:999px;padding:12px 16px;font-size:16px}
+form button[type=button]{font-size:.75rem;white-space:normal;max-width:96px;line-height:1.2}
+#f>button:last-child{background:var(--glow);color:#04121c;border-color:var(--glow);font-weight:600}
+dialog{border-radius:20px!important;padding:20px}
+dialog::backdrop{background:#000a}
+</style>
+<style>
+body{background:radial-gradient(ellipse at 50% 26%,#10506e 0,#072033 32%,#02080f 75%) fixed}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(#4fd8ff0d 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,#4fd8ff0d 1px,transparent 1px) 0 0/34px 100%;-webkit-mask:radial-gradient(circle at 50% 30%,#000,transparent 70%);mask:radial-gradient(circle at 50% 30%,#000,transparent 70%)}
+h1{font-weight:600;background:linear-gradient(90deg,#4fd8ff,#fff,#4fd8ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 8px #4fd8ff77)}
+button{background:linear-gradient(180deg,#12425ccc,#081d2ccc);border-color:#4fd8ff40;box-shadow:inset 0 1px 0 #ffffff14}
+#hud{border-color:#4fd8ff33!important;background:#08233566;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#9fe8ff}
+canvas{background:radial-gradient(circle,#4fd8ff33 0,#4fd8ff0f 22%,transparent 45%);animation:pulsar 4s ease-in-out infinite;margin:6px 0}
+@keyframes pulsar{50%{filter:drop-shadow(0 0 18px #4fd8ffaa)}}
+#estado{letter-spacing:.06em;text-shadow:0 0 10px #ffb54766}
+.m{background:#0b2b40b3;border-color:#4fd8ff33;box-shadow:0 4px 18px #0006}
+.eu{background:linear-gradient(135deg,#17678a,#0f3f5c)}
+form{gap:8px;padding:8px;margin-bottom:10px;border:1px solid #4fd8ff33;border-radius:28px;background:#061a29cc}
+input{border:0;background:transparent}
+#f>button:last-child{background:linear-gradient(135deg,#7ee6ff,#2bb8e8);box-shadow:0 0 16px #4fd8ff66;color:#04121c}
+dialog{background:#082133f2!important;box-shadow:0 0 40px #4fd8ff44}
+@media(prefers-reduced-motion:reduce){canvas{animation:none}}
+</style>
+<style>
+body{text-transform:none}
+canvas{height:32vh;background:radial-gradient(circle,#4fd8ff2e 0,transparent 40%)}
+#hud,.m,nav button,header button,form{border-radius:0!important;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+#hud{border:0!important;border-block:1px solid var(--glow)!important;font-family:ui-monospace,Menlo,monospace;font-size:.75rem!important;text-transform:uppercase}
+header button,nav button{text-transform:uppercase;letter-spacing:.08em;font-size:.72rem}
+.m{border:0;border-left:3px solid var(--glow);margin-block:8px}
+.eu{border-left:0;border-right:3px solid var(--warm)}
+#estado{text-transform:uppercase;font-size:.75rem;letter-spacing:.28em}
+#estado::before{content:"◢ "}#estado::after{content:" ◣"}
+.m:last-child{animation:entra .25s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.m:last-child{animation:none}}
+</style>
+<style>
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:90px;z-index:5;pointer-events:none;background:linear-gradient(transparent,#4fd8ff12,transparent);animation:varrer 7s linear infinite}
+@keyframes varrer{from{transform:translateY(-90px)}to{transform:translateY(100vh)}}
+h1::before{content:"‹ ";opacity:.6}h1::after{content:" ›";opacity:.6}
+.m::before{content:"JARVIS //";display:block;font:10px ui-monospace,Menlo,monospace;letter-spacing:.15em;color:var(--glow);opacity:.8}
+.eu::before{content:"YOU //";color:var(--warm);text-align:right}
+input{font-family:ui-monospace,Menlo,monospace}
+@media(prefers-reduced-motion:reduce){body::before{display:none}}
+</style>
+<style>
+body::before{opacity:.5}
+canvas{animation:none}
+nav button{border-color:#4fd8ff66}
+header button{min-height:34px;opacity:.9}
+#hud{background:transparent}
+.m{background:linear-gradient(90deg,#10395499,#0b2b4033)}
+.eu{background:linear-gradient(270deg,#3d2f1699,#0b2b4033)}
+</style>
 </head>
 <body>
 <dialog id="painelSessao" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:min(320px,90vw)">
 <p>Sign in</p>
 <div id="google"><button id="gFalta" type="button" style="width:100%">Sign in with Google</button></div>
-<p><button id="apple" type="button" style="width:100%;background:#000;color:#fff"> Sign in with Apple</button></p>
 <p id="aviso" role="status"></p>
 <form method="dialog" style="padding:0"><button>Close</button></form>
 </dialog>
@@ -267,7 +339,10 @@ function desenhar(){
   if(c.height!==Math.round(h*k)){c.height=Math.round(h*k)}
   x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);
   if(!calmo)t+=modo?.035:.008;
-  const R=Math.min(w,h)*.36,cor=modo===1||modo===3?"#ffb547":"#4fd8ff";
+  const R=Math.min(w,h)*.27,cor=modo===1||modo===3?"#ffb547":"#4fd8ff";
+  const pulso=calmo?1:1+Math.sin(t*(modo?8:3))*(modo?.14:.05);
+  const g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,R*.9*pulso);g.addColorStop(0,"#fff");g.addColorStop(.12,cor);g.addColorStop(.4,cor+"44");g.addColorStop(1,cor+"00");
+  x.globalAlpha=.8;x.fillStyle=g;x.beginPath();x.arc(w/2,h/2,R*.9*pulso,0,7);x.fill();
   x.fillStyle=x.strokeStyle=cor;
   for(const[p,y,z]of pts){
     const X=p*Math.cos(t)-z*Math.sin(t),Z=p*Math.sin(t)+z*Math.cos(t);
@@ -276,6 +351,18 @@ function desenhar(){
   }
   x.globalAlpha=.5;
   for(let i=0;i<3;i++){x.beginPath();x.ellipse(w/2,h/2,R*1.28,R*(.25+i*.12),t*(i%2?-.5:.4)+i*1.05,0,5.2);x.stroke()}
+  const anel=(raio,larg,traco,rot,alfa)=>{x.save();x.translate(w/2,h/2);x.rotate(rot);x.globalAlpha=alfa;x.lineWidth=larg;x.setLineDash(traco);x.beginPath();x.arc(0,0,raio,0,Math.PI*2);x.stroke();x.restore()};
+  const M=Math.min(w,h)/2-4;
+  anel(M,1,[2,7],t*.6,.7);anel(M*.9,4,[M*.9,M*.5,18,M*.4],-t*1.2,.55);anel(M*.8,1,[40,8,4,8],t*2,.45);
+  x.globalAlpha=.35;x.lineWidth=1;x.beginPath();x.moveTo(0,h/2);x.lineTo(w/2-M-6,h/2);x.moveTo(w/2+M+6,h/2);x.lineTo(w,h/2);x.stroke();
+  x.setLineDash([]);
+  for(let i=0;i<3;i++){const a=t*(1.6+i*.5)*(i%2?-1:1)+i*2,raio=M*(.8+i*.1);x.shadowColor=cor;x.shadowBlur=12;x.globalAlpha=1;x.beginPath();x.arc(w/2+Math.cos(a)*raio,h/2+Math.sin(a)*raio,2.5,0,7);x.fill()}
+  x.shadowBlur=0;x.globalAlpha=.8;x.lineWidth=2;
+  for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1]]){const px=dx>0?3:w-3,py=dy>0?3:h-3;x.beginPath();x.moveTo(px+22*dx,py);x.lineTo(px,py);x.lineTo(px,py+22*dy);x.stroke()}
+  x.font="10px ui-monospace,Menlo,monospace";x.globalAlpha=.75;
+  x.textAlign="left";x.fillText("MODE",10,22);x.fillText(["IDLE","THINK","SPEAK","LISTEN"][modo],10,35);
+  x.textAlign="right";x.fillText("UPTIME",w-10,22);x.fillText(Math.floor(performance.now()/1000)+"s",w-10,35);
+  for(let i=0;i<13;i++){const a=modo&&!calmo?6+Math.abs(Math.sin(t*11+i*1.7))*20:3;for(const px of[12+i*5,w-14-i*5])x.fillRect(px,h-12-a,2,a)}
   requestAnimationFrame(desenhar);
 }
 desenhar();
@@ -285,10 +372,9 @@ painel();setInterval(painel,1000);
 ["Initialising core systems…","Calibrating voice module…","All systems operational"].forEach((t,i)=>setTimeout(()=>{if(!modo)$("estado").textContent=t},i*900));
 // Coloca aqui os teus identificadores (são públicos, não são palavras-passe)
 const GOOGLE_CLIENT_ID="815894359420-0rv58kpgvmha13fssof9qo8rvnp0dbma.apps.googleusercontent.com";
-const APPLE_SERVICE_ID="";
 const carregar=u=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});
 function entrou(nome){$("sessao").textContent=nome||"Signed in";$("painelSessao").close();msg("Welcome"+(nome?", "+nome:"")+".")}
-let googlePronto=false,applePronto=false;
+let googlePronto=false;
 $("sessao").onclick=async()=>{
   $("painelSessao").showModal();
   if(GOOGLE_CLIENT_ID&&!googlePronto){try{
@@ -298,16 +384,61 @@ $("sessao").onclick=async()=>{
       entrou(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))).given_name)}});
     $("google").textContent="";google.accounts.id.renderButton($("google"),{theme:"filled_black",width:280});googlePronto=true;
   }catch(e){$("aviso").textContent="Google didn't load."}}
-  if(APPLE_SERVICE_ID&&!applePronto){try{
-    await carregar("https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js");
-    AppleID.auth.init({clientId:APPLE_SERVICE_ID,scope:"name email",redirectURI:location.origin+location.pathname,usePopup:true});applePronto=true;
-  }catch(e){$("aviso").textContent="Apple didn't load."}}
+
 };
 $("gFalta").onclick=()=>$("aviso").textContent="Google's button didn't load here. Open the app from your github.io address in Safari.";
-$("apple").onclick=async()=>{
-  if(!applePronto){$("aviso").textContent="Apple sign-in isn't set up yet: add your Service ID in index.html.";return}
-  try{const r=await AppleID.auth.signIn();entrou(r.user?.name?.firstName)}catch(e){$("aviso").textContent="Apple sign-in didn't complete."}
-};
+</script>
+<div id="boot" role="status" style="position:fixed;inset:0;z-index:20;background:#02080f;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 12vw;font:13px/1.8 ui-monospace,Menlo,monospace;color:#7ee6ff;cursor:pointer;transition:opacity .4s">
+<pre id="linhas" style="margin:0;white-space:pre-wrap;min-height:10em"></pre>
+<div style="height:4px;background:#12425c"><div id="barra" style="height:100%;width:0;background:#4fd8ff;box-shadow:0 0 12px #4fd8ff;transition:width .4s"></div></div>
+<small style="opacity:.6">Tap to skip</small></div>
+<script>
+(()=>{
+  const b=document.getElementById("boot"),passos=["J.A.R.V.I.S. boot sequence","Core systems .......... OK","Holographic display ... OK","Voice module .......... STANDBY","Task memory ........... LOADED","Welcome, sir."];
+  let i=0,feito=false;
+  const sair=()=>{if(feito)return;feito=true;clearInterval(r);b.style.opacity=0;setTimeout(()=>b.remove(),400)};
+  const r=setInterval(()=>{if(i===passos.length){sair();return}document.getElementById("linhas").textContent+=passos[i++]+"\n";document.getElementById("barra").style.width=i/passos.length*100+"%"},420);
+  b.onclick=sair;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)sair();
+})();
+</script>
+<style>
+canvas{transition:height .4s}
+body.conversa canvas{height:17vh}
+.m{cursor:pointer;line-height:1.5;scroll-margin:8px}
+.m[data-h]::after{content:attr(data-h);display:block;text-align:right;font:10px ui-monospace,Menlo,monospace;opacity:.55;margin-top:4px}
+.m.copiado::after{content:"COPIED";color:var(--warm)}
+.m.espera{animation:piscar 1s infinite alternate}
+@keyframes piscar{to{opacity:.4}}
+#log{overscroll-behavior:contain;scroll-behavior:smooth}
+</style>
+<script>
+(()=>{
+  const log=document.getElementById("log"),texto=d=>d.firstChild?d.firstChild.textContent:"";
+  const agora=()=>new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  let antigas=[];
+  try{const g=JSON.parse(localStorage.getItem("conversa"));if(Array.isArray(g))antigas=g}catch(e){}
+  const vistos=()=>{
+    for(const d of log.children){
+      if(!d.dataset.h)d.dataset.h=agora();
+      d.classList.toggle("espera",/^(…|Building it)/.test(texto(d)));
+    }
+    if(log.querySelector(".eu"))document.body.classList.add("conversa");
+    try{localStorage.setItem("conversa",JSON.stringify([...log.children].filter(d=>!d.classList.contains("espera")).slice(-30).map(d=>({t:texto(d),e:d.classList.contains("eu"),h:d.dataset.h}))))}catch(e){}
+    log.scrollTop=log.scrollHeight;
+  };
+  const primeira=log.firstChild;
+  for(const m of antigas){const d=document.createElement("div");d.className="m"+(m.e?" eu":"");d.textContent=m.t;d.dataset.h=m.h;log.insertBefore(d,primeira)}
+  new MutationObserver(vistos).observe(log,{childList:true,subtree:true,characterData:true});
+  vistos();
+  log.addEventListener("click",async e=>{
+    const d=e.target.closest(".m");if(!d||e.target.closest("a,button"))return;
+    try{await navigator.clipboard.writeText(texto(d));d.classList.add("copiado");setTimeout(()=>d.classList.remove("copiado"),1200)}catch(x){}
+  });
+  const limpar=document.createElement("button");limpar.type="button";limpar.textContent="Clear chat";
+  limpar.onclick=e=>{e.stopPropagation();log.textContent="";hist=[];document.body.classList.remove("conversa");try{localStorage.removeItem("conversa")}catch(x){}};
+  document.querySelector("nav").prepend(limpar);
+})();
 </script>
 </body>
 </html>
