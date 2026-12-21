@@ -35,13 +35,22 @@ input{flex:1;min-width:0}
 </style>
 </head>
 <body>
-<header><h1>J.A.R.V.I.S.</h1><span><button id="chave" type="button">API key</button> <button id="som">Voice on</button></span></header>
+<dialog id="painelSessao" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:min(320px,90vw)">
+<p>Sign in</p>
+<div id="google"><button id="gFalta" type="button" style="width:100%">Sign in with Google</button></div>
+<p><button id="apple" type="button" style="width:100%;background:#000;color:#fff"> Sign in with Apple</button></p>
+<p id="aviso" role="status"></p>
+<form method="dialog" style="padding:0"><button>Close</button></form>
+</dialog>
+<header><h1>J.A.R.V.I.S.</h1><span><button id="sessao" type="button">Sign in</button> <button id="entrar" type="button">Free AI</button> <button id="chave" type="button">API key</button> <button id="som">Voice on</button></span></header>
 <div id="hud" style="display:flex;justify-content:space-between;gap:8px;border-block:1px solid var(--line);padding:6px 0;font-size:.85rem;font-variant-numeric:tabular-nums"><span id="hora"></span><span id="rede"></span><span id="pend"></span><span id="bat"></span></div>
 <canvas id="orbe" aria-hidden="true"></canvas>
 <p id="estado" role="status">All systems operational</p>
 <div id="temps"></div>
 <div id="log" aria-live="polite"></div>
 <nav>
+<button data-c="Create a 3D model of a futuristic car">3D model</button>
+<button data-c="Make a simple space shooter game">Game</button>
 <button data-c="Status report">Status report</button>
 <button data-c="Focus protocol">Focus protocol</button>
 <button data-c="What's the weather in Lisbon today?">Weather</button>
@@ -52,15 +61,31 @@ input{flex:1;min-width:0}
 <button data-c="Tell me a joke">Joke</button>
 </nav>
 <form id="f"><button type="button" id="mic" hidden>Enable “Hey Jarvis”</button><input id="txt" placeholder="At your service…" aria-label="Message" autocomplete="off"><button>Send</button></form>
+<script src="https://js.puter.com/v2/"></script>
 <script>
 const $=id=>document.getElementById(id);
 let voz=true,modo=0,ocupado=false,hist=[],ai=null;
 const lerChave=()=>{try{return localStorage.getItem("chave")||""}catch(e){return ""}};
 $("chave").onclick=()=>{const k=prompt("Paste your Claude API key (stored only on this device). Leave empty to remove it.");if(k===null)return;try{localStorage.setItem("chave",k.trim())}catch(e){}};
 const aiPronta=Promise.resolve();
+const temPuter=()=>{try{return !!window.puter?.auth.isSignedIn()}catch(e){return false}};
+if(temPuter())$("entrar").textContent="AI on";
+$("entrar").onclick=async()=>{
+  if(!window.puter){msg("Puter didn't load. Check your connection and reload.");return}
+  try{await puter.auth.signIn();$("entrar").textContent="AI on";msg("Full AI is on, sir. Ask me anything, or say “create a 3D robot”.")}
+  catch(e){msg("Sign-in didn't complete. Try again in Safari and allow the pop-up.")}
+};
 ai=async(messages,{webSearch,onText}={})=>{
-  const k=lerChave();if(!k)throw{code:"not_granted"};
-  const body={model:"claude-sonnet-5-5",max_tokens:2000,messages};
+  const k=lerChave();
+  if(!k){
+    if(!temPuter())throw{code:"not_granted"};
+    try{
+      const p=await puter.ai.chat(messages,{model:"claude-sonnet-5-5"});
+      const c=p.message?.content;
+      return{text:Array.isArray(c)?c.map(b=>b.text||"").join(""):String(c??p),sources:[]};
+    }catch(e){throw{code:"api",message:e?.error?.message||e?.message||"your Puter allowance may be used up."}}
+  }
+  const body={model:"claude-sonnet-5-5",max_tokens:16000,messages};
   if(webSearch)body.tools=[{type:"web_search_20250305",name:"web_search",max_uses:3}];
   const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify(body)});
   const d=await res.json();
@@ -69,7 +94,7 @@ ai=async(messages,{webSearch,onText}={})=>{
   const fontes=new Map(blocos.flatMap(b=>b.citations||[]).filter(c=>c.url).map(c=>[c.url,{url:c.url,title:c.title}]));
   return{text:blocos.map(b=>b.text).join("").trim()||"I have no answer for that, sir.",sources:[...fontes.values()]};
 };
-ai.limits=async()=>({webSearch:true});
+ai.limits=async()=>({webSearch:!!lerChave()});
 const estados=["All systems operational","Processing…","Speaking…","Listening…"];
 function estado(n){modo=n;$("estado").textContent=estados[n]}
 function msg(t,eu){const d=document.createElement("div");d.className="m"+(eu?" eu":"");d.textContent=t;$("log").append(d);$("log").scrollTop=1e9;return d}
@@ -128,12 +153,65 @@ function local(q){
   if(/^(what time is it|what's the time|time)$/.test(s))return "It's "+agora.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})+", sir.";
   if(/^(what day is it|what's the date|what's today's date)( today)?$/.test(s))return "Today is "+agora.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".";
 }
+const sorte=a=>a[Math.floor(Math.random()*a.length)];
+const obter=async u=>{const x=await fetch(u);if(!x.ok)throw 0;return x.json()};
+async function livre(q){
+  const s=q.toLowerCase().replace(/[.?!]+$/,"");let m;
+  if(/^(hi|hello|hey)( jarvis)?$/.test(s))return sorte(["Hello, sir.","At your service, sir."]);
+  if(/how are you/.test(s))return "Running at full capacity, sir. Kind of you to ask.";
+  if(/who are you|your name/.test(s))return "I am J.A.R.V.I.S., your personal assistant, sir.";
+  if(/thank/.test(s))return "Always a pleasure, sir.";
+  if(/joke/.test(s))return sorte(["Why do programmers prefer dark mode? Because light attracts bugs.","I would tell you a UDP joke, sir, but you might not get it.","There are 10 kinds of people: those who read binary and those who don't."]);
+  if(/flip a coin/.test(s))return sorte(["Heads, sir.","Tails, sir."]);
+  if(/roll (a )?(die|dice)/.test(s))return "You rolled a "+(1+Math.floor(Math.random()*6))+", sir.";
+  const c=s.replace(/^(what is|what's|calculate)\s+/,"").replace(/plus/g,"+").replace(/minus/g,"-").replace(/times|multiplied by|x/g,"*").replace(/divided by|over/g,"/");
+  if(/^[\d\s+\-*\/().]+$/.test(c)&&/\d\s*[+\-*\/]/.test(c)){try{const v=Function('"use strict";return('+c+')')();return Number.isFinite(v)?"That makes "+ +v.toFixed(4)+", sir.":"That cannot be calculated, sir."}catch(e){return "I can't parse that sum, sir."}}
+  if(/news/.test(s))return "I can't read the news in free mode, sir. Try rtp.pt/noticias.";
+  try{
+    if(/weather|temperature|rain/.test(s)){
+      const cidade=(s.match(/\bin ([\p{L} -]+?)(?: today| tomorrow| now)?$/u)||[])[1]||"Lisbon";
+      const g=(await obter("https://geocoding-api.open-meteo.com/v1/search?count=1&name="+encodeURIComponent(cidade))).results?.[0];
+      if(!g)return "I can't find "+cidade+", sir.";
+      const w=await obter(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&current=temperature_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`);
+      const i=/tomorrow/.test(s)?1:0,d=w.daily;
+      return `${g.name}${i?" tomorrow":""}: ${i?"":w.current.temperature_2m+" degrees now, "}low ${d.temperature_2m_min[i]}, high ${d.temperature_2m_max[i]}, ${d.precipitation_probability_max[i]} percent chance of rain.`;
+    }
+    m=s.match(/^(?:who|what)(?:'s| is| was| are| were)\s+(?:a |an |the )?(.+)/)||s.match(/^(?:tell me about|search(?: for)?)\s+(.+)/);
+    if(m){
+      const p=(await obter("https://en.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=2&gsrsearch="+encodeURIComponent(m[1]))).query?.pages;
+      return p?Object.values(p)[0].extract+" (Wikipedia)":"I found nothing on that, sir.";
+    }
+  }catch(e){return "I can't reach the network right now, sir."}
+  return "That is beyond my free mode, sir. Ask about the weather, a sum, or “who is…”.";
+}
+function mostrar(html){
+  const v=document.createElement("div");v.style.cssText="position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)";
+  const x=document.createElement("button");x.textContent="Close";x.onclick=()=>v.remove();
+  const f=document.createElement("iframe");f.setAttribute("sandbox","allow-scripts");f.title="Creation";f.style.cssText="flex:1;border:0;background:#000";f.srcdoc=html;
+  v.append(x,f);document.body.append(v);
+}
+async function criar(q,d){
+  ocupado=true;estado(1);d.textContent="Building it, sir. This can take a minute.";
+  try{
+    const r=await ai([{role:"user",content:"Build this request: "+q+"\nReply with ONLY one complete, compact, self-contained HTML document (under 300 lines), no explanations. It must work on a phone with touch, fill the screen and use no external images or files. For 3D, load https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js (no OrbitControls: write your own drag to rotate and pinch to zoom). For games, add on-screen touch controls."}],{cache:false,modelTier:"complex"});
+    const i=r.text.search(/<!doctype|<html/i),j=r.text.lastIndexOf("</html>");
+    if(i<0||j<0||r.truncated)throw{message:"it came out incomplete. Ask for something simpler."};
+    const html=r.text.slice(i,j+7);
+    d.textContent="Ready, sir. ";const b=document.createElement("button");b.textContent="Open creation";b.onclick=()=>mostrar(html);d.append(b);
+    mostrar(html);falar("Your creation is ready, sir.");
+  }catch(e){d.textContent="I couldn't build that, sir: "+(e?.message||"please try again.");repouso()}
+  ocupado=false;
+}
 async function enviar(q){
   q=q.trim();if(!q||ocupado)return;
   msg(q,true);$("txt").value="";
   ligacao=null;const l=local(q);if(l){responder(l);if(ligacao){const k=document.createElement("a");k.href=ligacao.url;k.target="_blank";k.rel="noopener";k.textContent=ligacao.rotulo;$("log").lastChild.append(k);$("log").scrollTop=1e9}return}
   ocupado=true;estado(1);const d=msg("…");
   await aiPronta;
+  if(/^(create|make|build|design|generate)\b/i.test(q)){
+    if(!lerChave()&&!temPuter()){d.textContent="Creating needs full AI, sir: tap “Free AI” and sign in first.";estado(0);ocupado=false;return}
+    criar(q,d);return}
+  if(!lerChave()&&!temPuter()&&!/^(create|make|build|design|generate)\b/i.test(q)){const x=await livre(q);d.textContent=x;$("log").scrollTop=1e9;ocupado=false;falar(x);return}
   if(!ai){d.remove();responder("My intelligence module is unavailable in this view. I can still handle time, date, tasks and timers.");ocupado=false;return}
   const msgs=[...hist.slice(-8),{role:"user",content:q}];
   msgs[0]={role:"user",content:"(Instructions: you are J.A.R.V.I.S., a courteous, sharp virtual assistant with dry British wit. Always reply in English, in at most 3 short sentences, no formatting, and address the person as sir.)\n"+msgs[0].content};
@@ -205,6 +283,31 @@ msg((h=>h<12?"Good morning":h<18?"Good afternoon":"Good evening")(new Date().get
 const painel=()=>{$("hora").textContent=new Date().toLocaleTimeString("en-GB");$("rede").textContent=navigator.onLine?"Online":"Offline";$("pend").textContent="Tasks "+tarefas.length;$("bat").textContent=bateria?"Power "+Math.round(bateria.level*100)+"%":""};
 painel();setInterval(painel,1000);
 ["Initialising core systems…","Calibrating voice module…","All systems operational"].forEach((t,i)=>setTimeout(()=>{if(!modo)$("estado").textContent=t},i*900));
+// Coloca aqui os teus identificadores (são públicos, não são palavras-passe)
+const GOOGLE_CLIENT_ID="815894359420-0rv58kpgvmha13fssof9qo8rvnp0dbma.apps.googleusercontent.com";
+const APPLE_SERVICE_ID="";
+const carregar=u=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)});
+function entrou(nome){$("sessao").textContent=nome||"Signed in";$("painelSessao").close();msg("Welcome"+(nome?", "+nome:"")+".")}
+let googlePronto=false,applePronto=false;
+$("sessao").onclick=async()=>{
+  $("painelSessao").showModal();
+  if(GOOGLE_CLIENT_ID&&!googlePronto){try{
+    await carregar("https://accounts.google.com/gsi/client");
+    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:r=>{
+      const b=atob(r.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"));
+      entrou(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))).given_name)}});
+    $("google").textContent="";google.accounts.id.renderButton($("google"),{theme:"filled_black",width:280});googlePronto=true;
+  }catch(e){$("aviso").textContent="Google didn't load."}}
+  if(APPLE_SERVICE_ID&&!applePronto){try{
+    await carregar("https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js");
+    AppleID.auth.init({clientId:APPLE_SERVICE_ID,scope:"name email",redirectURI:location.origin+location.pathname,usePopup:true});applePronto=true;
+  }catch(e){$("aviso").textContent="Apple didn't load."}}
+};
+$("gFalta").onclick=()=>$("aviso").textContent="Google's button didn't load here. Open the app from your github.io address in Safari.";
+$("apple").onclick=async()=>{
+  if(!applePronto){$("aviso").textContent="Apple sign-in isn't set up yet: add your Service ID in index.html.";return}
+  try{const r=await AppleID.auth.signIn();entrou(r.user?.name?.firstName)}catch(e){$("aviso").textContent="Apple sign-in didn't complete."}
+};
 </script>
 </body>
 </html>
