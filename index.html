@@ -182,6 +182,8 @@ function falar(t){
   const u=new SpeechSynthesisUtterance(t.replace(/[*#_`]/g,""));
   u.lang=lingua;u.pitch=.85;
   const v=speechSynthesis.getVoices();u.voice=!lingua.startsWith("en")?v.find(x=>x.lang.replace("_","-")===lingua)||v.find(x=>x.lang.slice(0,2)===lingua.slice(0,2))||null:v.find(x=>x.lang==="en-GB"&&/daniel|male|george|arthur/i.test(x.name))||v.find(x=>x.lang==="en-GB")||null;
+  const p=prefVoz(),esc=v.find(x=>x.name===p.nome&&x.lang.slice(0,2)===lingua.slice(0,2));
+  if(esc)u.voice=esc;u.pitch=p.tom;u.rate=p.vel;
   aFalar=true;rec?.abort();estado(2);
   u.onend=u.onerror=fim;speechSynthesis.speak(u);
 }
@@ -469,6 +471,50 @@ body.conversa canvas{height:17vh}
       gravador.start();estado(3);bip();
     }catch(e){gravador=null;msg("Microphone unavailable, sir. Check Safari's permissions.")}
     finally{aPedir=false}
+  };
+})();
+</script>
+<dialog id="painelVoz" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);width:min(320px,90vw)">
+<p>Voice</p>
+<select id="vNome" aria-label="Voice" style="width:100%;font:inherit;padding:10px;background:var(--bg);color:var(--ink)"></select>
+<p><label>Pitch<input id="vTom" type="range" min="0.5" max="1.5" step="0.05" style="width:100%"></label></p>
+<p><label>Speed<input id="vVel" type="range" min="0.7" max="1.4" step="0.05" style="width:100%"></label></p>
+<button id="vTestar" type="button">Test</button> <button id="vFechar" type="button">Done</button>
+</dialog>
+<script>
+function prefVoz(){let p={};try{p=JSON.parse(localStorage.getItem("voz"))||{}}catch(e){}return{nome:p.nome||"",tom:+p.tom||.8,vel:+p.vel||1}}
+(()=>{
+  const g=id=>document.getElementById(id),sel=g("vNome");
+  const encher=()=>{
+    const p=prefVoz();sel.textContent="";sel.add(new Option("Automatic",""));
+    for(const v of window.speechSynthesis?.getVoices()||[])sel.add(new Option(v.name+" ("+v.lang+")",v.name));
+    sel.value=p.nome;g("vTom").value=p.tom;g("vVel").value=p.vel;
+  };
+  const guardar=()=>{try{localStorage.setItem("voz",JSON.stringify({nome:sel.value,tom:g("vTom").value,vel:g("vVel").value}))}catch(e){}};
+  window.speechSynthesis?.addEventListener?.("voiceschanged",encher);
+  const b=document.createElement("button");b.type="button";b.textContent="Change voice";
+  b.onclick=()=>{encher();g("painelVoz").showModal()};
+  sel.onchange=g("vTom").onchange=g("vVel").onchange=guardar;
+  g("vTestar").onclick=()=>{guardar();const v=window.speechSynthesis?.getVoices().find(x=>x.name===sel.value);lingua=v?v.lang.replace("_","-"):"en-GB";falar("At your service, sir.")};
+  g("vFechar").onclick=()=>g("painelVoz").close();
+})();
+</script>
+<script>
+(()=>{
+  const leitor=new Audio(),normal=falar;let pedido=0;
+  const silencio="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+  document.addEventListener("click",()=>{leitor.src=silencio;leitor.play().catch(()=>{})},{once:true,capture:true});
+  const calar=()=>{pedido++;leitor.pause();window.speechSynthesis?.cancel()};
+  document.getElementById("orbe").addEventListener("click",()=>{calar();aFalar=false},true);
+  document.getElementById("som").addEventListener("click",calar);
+  falar=async t=>{
+    if(!voz||!temPuter()){normal(t);return}
+    calar();const meu=pedido;aFalar=true;rec?.abort();estado(1);
+    try{
+      const a=await puter.ai.txt2speech(t.replace(/[*#_`]/g,"").slice(0,1500),{provider:"openai",model:"gpt-4o-mini-tts",voice:"fable",instructions:"Speak as a calm, refined British AI butler: measured, confident, with subtle dry wit."});
+      if(meu!==pedido||!voz)return;
+      leitor.onended=leitor.onerror=fim;leitor.src=a.src;estado(2);await leitor.play();
+    }catch(e){if(meu===pedido){aFalar=false;normal(t)}}
   };
 })();
 </script>
