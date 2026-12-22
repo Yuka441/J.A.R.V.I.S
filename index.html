@@ -468,6 +468,15 @@ function desenhar(){
   for(let i=0;i<12;i++){const a=t+i*30*g;arco(M*.8,a,a+19*g,1.3,.6)}
   x.fillStyle="#eafaff";x.globalAlpha=1;
   for(const[a0,raio,vel]of[[-.9,.8,1.6],[2.3,.9,-1.2],[.5,1,.9]]){const a=a0+t*vel;x.beginPath();x.arc(cx+Math.cos(a)*M*raio,cy+Math.sin(a)*M*raio,Math.max(2.5,M/36),0,7);x.fill()}
+  x.fillStyle=x.strokeStyle=cor;x.globalAlpha=.8;x.lineWidth=2;
+  for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1]]){const px=dx>0?3:w-3,py=dy>0?3:h-3;x.beginPath();x.moveTo(px+22*dx,py);x.lineTo(px,py);x.lineTo(px,py+22*dy);x.stroke()}
+  const hoje=new Date();x.font="10px ui-monospace,Menlo,monospace";x.globalAlpha=.75;
+  x.textAlign="left";x.fillText("MODE",10,22);x.fillText(["IDLE","THINK","SPEAK","LISTEN"][modo],10,35);x.fillText("CORE",10,cy-8);x.fillText(modo?"ACTIVE":"STABLE",10,cy+18);
+  x.textAlign="right";x.fillText(hoje.toLocaleDateString("en-GB",{weekday:"short"}).toUpperCase(),w-10,22);x.fillText(hoje.toLocaleDateString("en-GB",{day:"2-digit",month:"short"}).toUpperCase(),w-10,35);x.fillText("NET",w-10,cy-8);x.fillText(navigator.onLine?"LINKED":"OFF",w-10,cy+18);
+  x.lineWidth=1;x.globalAlpha=.35;const fora=cx-M-6;
+  if(fora>20){x.beginPath();x.moveTo(8,cy);x.lineTo(Math.min(fora,54),cy);x.moveTo(w-8,cy);x.lineTo(w-Math.min(fora,54),cy);x.stroke()}
+  x.globalAlpha=.75;
+  for(let i=0;i<13;i++){const a=calmo?3:modo?6+Math.abs(Math.sin(t*11+i*1.7))*20:3+Math.abs(Math.sin(t*4+i*.6))*7;for(const px of[12+i*5,w-14-i*5])x.fillRect(px,h-12-a,2,a)}
   requestAnimationFrame(desenhar);
 }
 desenhar();
