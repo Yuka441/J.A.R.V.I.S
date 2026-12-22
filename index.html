@@ -170,7 +170,7 @@ ai.limits=async()=>({webSearch:!!lerChave()});
 const estados=["All systems operational","Processing…","Speaking…","Listening…"];
 function estado(n){modo=n;$("estado").textContent=estados[n]}
 function msg(t,eu){const d=document.createElement("div");d.className="m"+(eu?" eu":"");d.textContent=t;$("log").append(d);$("log").scrollTop=1e9;return d}
-let lingua="en-GB",aFalar=false,escuta=false,rec=null,acordadoAte=0;
+let retomar=false,lingua="en-GB",aFalar=false,escuta=false,rec=null,acordadoAte=0;
 function repouso(){estado(escuta?3:0)}
 function fim(){aFalar=false;if(escuta)acordadoAte=Date.now()+8000;repouso();ouvir()}
 let audio=null,bateria=null;
@@ -183,7 +183,10 @@ function falar(t){
   u.lang=lingua;u.pitch=.85;
   const v=speechSynthesis.getVoices();u.voice=!lingua.startsWith("en")?v.find(x=>x.lang.replace("_","-")===lingua)||v.find(x=>x.lang.slice(0,2)===lingua.slice(0,2))||null:v.find(x=>x.lang==="en-GB"&&/daniel|male|george|arthur/i.test(x.name))||v.find(x=>x.lang==="en-GB")||null;
   const p=prefVoz(),esc=v.find(x=>x.name===p.nome&&x.lang.slice(0,2)===lingua.slice(0,2));
-  if(esc)u.voice=esc;u.pitch=p.tom;u.rate=p.vel;
+  const homem=/daniel|arthur|george|oliver|ryan|joaquim|duarte|cristiano|felipe|jorge|diego|juan|thomas|nicolas|martin|markus|luca|\bmale\b/i;
+  const mesma=v.filter(x=>x.lang.slice(0,2)===lingua.slice(0,2)&&homem.test(x.name));
+  const masc=mesma.find(x=>x.lang.replace("_","-")===lingua)||mesma[0];
+  if(masc)u.voice=masc;u.pitch=masc?.85:.6;u.rate=1;
   aFalar=true;rec?.abort();estado(2);
   u.onend=u.onerror=fim;speechSynthesis.speak(u);
 }
@@ -208,7 +211,13 @@ function accao(q){
   if(m=s.match(/^play (.+)/i))return ir("Here you go, sir.","https://www.youtube.com/results?search_query="+e(m[1]),"Play "+m[1]+" on YouTube");
   if(m=s.match(/^open (youtube|whatsapp|instagram|google|spotify)$/i)){const a=m[1].toLowerCase();return ir("Tap to open "+a+".",{youtube:"https://youtube.com",whatsapp:"https://wa.me",instagram:"https://instagram.com",google:"https://google.com",spotify:"https://open.spotify.com"}[a],"Open "+a)}
 }
+const lerFactos=()=>{try{const g=JSON.parse(localStorage.getItem("factos"));return Array.isArray(g)?g:[]}catch(e){return[]}};
+const gravarFactos=f=>{try{localStorage.setItem("factos",JSON.stringify(f.slice(-30)))}catch(e){}};
 function local(q){
+  const mem=q.match(/^(?:remember(?: that)?|lembra-te(?: de)? que|memoriza(?: que)?)[:,\s]+(.+)/i);
+  if(mem){gravarFactos([...lerFactos(),mem[1]]);return "I'll remember that, sir."}
+  if(/^(what do you remember|o que te lembras)/i.test(q))return lerFactos().length?"I remember:\n"+lerFactos().join("\n"):"Nothing yet, sir.";
+  if(/^(forget everything|esquece tudo)/i.test(q)){gravarFactos([]);return "Memory cleared, sir."}
   const ac=accao(q);if(ac)return ac;
   const p=q.toLowerCase().replace(/[.?!]+$/,"");
   if(/^(status( report)?|brief me|good morning)$/.test(p)){const d=new Date();return `It's ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} on ${d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}, sir. ${navigator.onLine?"Network is online":"We are offline"}${bateria?`, power at ${Math.round(bateria.level*100)} percent`:""}. ${tarefas.length?`Pending tasks: ${tarefas.join("; ")}.`:"Your task list is clear."}`}
@@ -276,9 +285,58 @@ async function criar(q,d){
   }catch(e){d.textContent="I couldn't build that, sir: "+(e?.message||"please try again.");repouso()}
   ocupado=false;
 }
+let ultimoTempo="";
+const PT=/[ãõçáéíóúâêô]|\b(que|como|quem|onde|quando|quanto|qual|porque|porquê|não|uma|para|sobre|diz|explica|faz)\b/i;
+async function wiki(lg,termo){
+  const p=(await obter(`https://${lg}.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=3&gsrsearch=`+encodeURIComponent(termo))).query?.pages;
+  return p?Object.values(p)[0].extract:"";
+}
+async function maisPt(s){
+  let m;
+  if(/o que (sabes|consegues) fazer|ajuda/.test(s))return "Posso dizer as horas e o tempo, fazer contas, criar temporizadores, guardar coisas e pesquisar na Wikipédia, chefe.";
+  if(/moeda ao ar|cara ou coroa/.test(s))return sorte(["Cara.","Coroa."]);
+  if(/lança (um )?dado/.test(s))return "Saiu "+(1+Math.floor(Math.random()*6))+".";
+  if(/quantos dias (faltam )?(para|até) (o )?natal/.test(s)){const h=new Date();h.setHours(0,0,0,0);let n=new Date(h.getFullYear(),11,25);if(n<h)n.setFullYear(n.getFullYear()+1);const d=Math.round((n-h)/864e5);return d?`Faltam ${d} dia${d>1?"s":""} para o Natal.`:"É hoje. Feliz Natal, chefe."}
+  if(m=s.match(/(\d+(?:[.,]\d+)?)\s*% de (\d+(?:[.,]\d+)?)/))return "Dá "+(+(m[1].replace(",",".")*m[2].replace(",",".")/100).toFixed(2)).toLocaleString("pt-PT")+".";
+  const termo=s.replace(/^(diz-me|explica(?:-me)?|sabes|conheces|onde (?:é|fica)|quando (?:foi|é|nasceu)|como funciona|qual (?:é )?)\s*/,"").replace(/^(o |a |os |as |um |uma )/,"");
+  try{const x=await wiki("pt",termo);return x?"Encontrei isto na Wikipédia: "+x:"Não encontrei resposta para isso, chefe."}catch(e){return "Não consigo ligar à rede, chefe."}
+}
+async function pt(q){
+  const seg=q.match(/^e (em|no|na) (.+?)[?.!]*$/i);
+  if(seg&&ultimoTempo)q="como está o tempo "+seg[1]+" "+seg[2]+(ultimoTempo.includes("amanhã")?" amanhã":"");
+  if(/tempo|meteorologia|chover|temperatura/i.test(q))ultimoTempo=q.toLowerCase();
+  const s=q.toLowerCase().replace(/[.?!]+$/,"").trim(),d=new Date();let m;
+  if(/^(olá|ola|bom dia|boa tarde|boa noite)( jarvis)?$/.test(s))return "Olá, chefe. Em que posso ajudar?";
+  if(/como estás|tudo bem/.test(s))return "A funcionar em pleno, chefe.";
+  if(/quem és|como te chamas/.test(s))return "Sou o J.A.R.V.I.S., o seu assistente.";
+  if(/obrigad/.test(s))return "Sempre às ordens, chefe.";
+  if(/piada/.test(s))return sorte(["Porque é que o computador foi ao médico? Porque apanhou um vírus.","O que diz um zero a um oito? Belo cinto!"]);
+  if(/que horas/.test(s))return "São "+d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})+".";
+  if(/que dia é/.test(s))return "Hoje é "+d.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"})+".";
+  if(m=s.match(/temporizador\D*(\d+)\s*(seg|min|hora)/)){const ms=m[1]*{seg:1e3,min:6e4,hora:36e5}[m[2]];if(ms>864e5)return "O máximo são 24 horas.";temps.push(Date.now()+ms);return "Temporizador definido, chefe."}
+  if(m=s.match(/^(?:quanto é|calcula)\s+(.+)/)){const c=m[1].replace(/mais/g,"+").replace(/menos/g,"-").replace(/vezes|x/g,"*").replace(/a dividir por|dividido por/g,"/").replace(/,/g,".");
+    if(!/^[\d\s+\-*\/().]+$/.test(c))return "Não consigo fazer essa conta, chefe.";
+    try{const v=Function('"use strict";return('+c+')')();return Number.isFinite(v)?"Dá "+(+v.toFixed(4)).toLocaleString("pt-PT")+".":"Essa conta não tem resultado."}catch(e){return "Não percebi a conta."}}
+  try{
+    if(/que tempo|como está o tempo|meteorologia|vai chover|temperatura/.test(s)){
+      const cidade=(s.match(/ (?:em|no|na) ([\p{L} -]+?)(?: hoje| amanhã| agora)?$/u)||[])[1]||"Lisboa";
+      const g=(await obter("https://geocoding-api.open-meteo.com/v1/search?count=1&language=pt&name="+encodeURIComponent(cidade))).results?.[0];
+      if(!g)return "Não encontro "+cidade+".";
+      const w=(await obter(`https://api.open-meteo.com/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2`)).daily;
+      const i=/amanhã/.test(s)?1:0;
+      return `${g.name}, ${i?"amanhã":"hoje"}: mínima ${w.temperature_2m_min[i]}, máxima ${w.temperature_2m_max[i]} graus, ${w.precipitation_probability_max[i]}% de probabilidade de chuva.`;
+    }
+    if(m=s.match(/^(?:quem é|quem foi|o que é|o que são|fala-me (?:de|sobre)|pesquisa)\s+(?:o |a |um |uma )?(.+)/)){
+      const p=(await obter("https://pt.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=2&gsrsearch="+encodeURIComponent(m[1]))).query?.pages;
+      return p?Object.values(p)[0].extract+" (Wikipédia)":"Não encontrei nada sobre isso.";
+    }
+    if(PT.test(s))return await maisPt(s);
+  }catch(e){return "Não consigo ligar à rede, chefe."}
+}
 async function enviar(q){
   q=q.trim();if(!q||ocupado)return;
   msg(q,true);$("txt").value="";lingua="en-GB";
+  if(!temPuter()&&!lerChave()){ocupado=true;const p=await pt(q);ocupado=false;if(p){lingua="pt-PT";responder(p);return}}
   ligacao=null;const l=local(q);if(l){responder(l);if(ligacao){const k=document.createElement("a");k.href=ligacao.url;k.target="_blank";k.rel="noopener";k.textContent=ligacao.rotulo;$("log").lastChild.append(k);$("log").scrollTop=1e9}return}
   ocupado=true;estado(1);const d=msg("…");
   await aiPronta;
@@ -288,7 +346,7 @@ async function enviar(q){
   if(!lerChave()&&!temPuter()&&!/^(create|make|build|design|generate)\b/i.test(q)){const x=await livre(q);d.textContent=x;$("log").scrollTop=1e9;ocupado=false;falar(x);return}
   if(!ai){d.remove();responder("My intelligence module is unavailable in this view. I can still handle time, date, tasks and timers.");ocupado=false;return}
   const msgs=[...hist.slice(-8),{role:"user",content:q}];
-  msgs[0]={role:"user",content:"(Instructions: you are J.A.R.V.I.S., a courteous, sharp virtual assistant with dry British wit. Always reply in the same language as the user's last message. Start the reply with that language's BCP-47 tag in square brackets, such as [pt-PT]. Use at most 3 short sentences, no formatting, and address the person as sir.)\n"+msgs[0].content};
+  msgs[0]={role:"user",content:"(Instructions: you are J.A.R.V.I.S., a courteous, sharp virtual assistant with dry British wit. Always reply in the same language as the user's last message. Start the reply with that language's BCP-47 tag in square brackets, such as [pt-PT]. Use at most 3 short sentences, no formatting, and address the person as sir."+(lerFactos().length?" Facts the person asked you to remember: "+lerFactos().join("; ")+".":"")+")\n"+msgs[0].content};
   try{
     const web=/(weather|news|today|now|current|latest|price|score|search|who won)/i.test(q)&&!!(await ai.limits?.().catch(()=>null))?.webSearch;
     if(web)msgs[msgs.length-1]={role:"user",content:msgs[msgs.length-1].content+"\n(Today: "+new Date().toLocaleDateString("en-GB")+")"};
@@ -312,7 +370,7 @@ function ouvir(){
   rec.onresult=e=>{
     const t=e.results[e.results.length-1][0].transcript.trim();
     const w=t.match(/\b(?:hey|hei|hay|ei)[,\s]+(?:jarvis|jervis|travis)\b[,.!?\s]*(.*)/i);
-    if(w){bip();if(w[1]){acordadoAte=0;enviar(w[1])}else{acordadoAte=Date.now()+8000;responder("Yes, sir?")}}
+    if(w){bip();if(!w[1]&&temPuter()&&window.MediaRecorder){retomar=true;$("orbe").click()}else if(w[1]){acordadoAte=0;enviar(w[1])}else{acordadoAte=Date.now()+8000;responder("Yes, sir?")}}
     else if(Date.now()<acordadoAte){acordadoAte=0;enviar(t)}
   };
   rec.onerror=e=>{if(["not-allowed","audio-capture","service-not-allowed"].includes(e.error))semMic()};
@@ -394,15 +452,30 @@ $("gFalta").onclick=()=>$("aviso").textContent="Google's button didn't load here
 <div id="boot" role="status" style="position:fixed;inset:0;z-index:20;background:#02080f;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 12vw;font:13px/1.8 ui-monospace,Menlo,monospace;color:#7ee6ff;cursor:pointer;transition:opacity .4s">
 <pre id="linhas" style="margin:0;white-space:pre-wrap;min-height:10em"></pre>
 <div style="height:4px;background:#12425c"><div id="barra" style="height:100%;width:0;background:#4fd8ff;box-shadow:0 0 12px #4fd8ff;transition:width .4s"></div></div>
-<small style="opacity:.6">Tap to skip</small></div>
+</div>
 <script>
 (()=>{
   const b=document.getElementById("boot"),passos=["J.A.R.V.I.S. boot sequence","Core systems .......... OK","Holographic display ... OK","Voice module .......... STANDBY","Task memory ........... LOADED","Welcome, sir."];
-  let i=0,feito=false;
-  const sair=()=>{if(feito)return;feito=true;clearInterval(r);b.style.opacity=0;setTimeout(()=>b.remove(),400)};
-  const r=setInterval(()=>{if(i===passos.length){sair();return}document.getElementById("linhas").textContent+=passos[i++]+"\n";document.getElementById("barra").style.width=i/passos.length*100+"%"},420);
-  b.onclick=sair;
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches)sair();
+  let i=0,r=null,feito=false,ctx=null,mudo=false;
+  try{mudo=localStorage.getItem("som")==="0"}catch(e){}
+  let saida=null;
+  const tom=(f,quando,dur,tipo="sine",vol=.05,fim=f)=>{if(!ctx||ctx.state!=="running")return;const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+quando;o.type=tipo;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(fim,t+dur);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(saida);o.start(t);o.stop(t+dur)};
+  const sair=()=>{if(feito)return;feito=true;clearInterval(r);b.style.opacity=0;setTimeout(()=>{b.remove();ctx?.close()},2600)};
+  const som=mudo?null:fetch("boot.wav").then(x=>x.ok?x.arrayBuffer():Promise.reject());
+  let tocou=false;
+  const ligar=()=>{if(tocou||!som)return;tocou=true;som.then(d=>ctx.decodeAudioData(d)).then(buf=>{if(ctx.state==="closed")return;const f=ctx.createBufferSource();f.buffer=buf;f.connect(ctx.destination);f.start()}).catch(()=>{})};
+  const passo=()=>{
+    if(i===passos.length){sair();return}
+    document.getElementById("linhas").textContent+=passos[i++]+"\n";document.getElementById("barra").style.width=i/passos.length*100+"%";
+  };
+  if(!mudo){try{
+    ctx=new AudioContext();saida=ctx.createGain();saida.connect(ctx.destination);
+    const eco=ctx.createDelay(),volta=ctx.createGain();eco.delayTime.value=.14;volta.gain.value=.32;saida.connect(eco);eco.connect(volta);volta.connect(eco);volta.connect(ctx.destination);
+    ctx.resume().then(ligar).catch(()=>{});
+  }catch(e){}}
+  b.addEventListener("pointerup",()=>{if(ctx&&ctx.state!=="running")ctx.resume().then(ligar).catch(()=>{})});
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){sair();return}
+  r=setInterval(passo,520);
 })();
 </script>
 <style>
@@ -465,10 +538,23 @@ body.conversa canvas{height:17vh}
         try{
           const res=await puter.ai.speech2txt(new File(partes,"voz."+(tipo.includes("webm")?"webm":"mp4"),{type:tipo}));
           const texto=(res?.text??String(res)).trim();
-          if(texto)enviar(texto);else repouso();
+          if(texto)await enviar(texto);else repouso();
         }catch(e){repouso();msg("I couldn't transcribe that, sir.")}
+        if(retomar){retomar=false;const volta=setInterval(()=>{if(ocupado||aFalar)return;clearInterval(volta);if(!escuta)$("mic").click()},800)}
       };
       gravador.start();estado(3);bip();
+      try{
+        audio=audio||new AudioContext();audio.resume();
+        const fonte=audio.createMediaStreamSource(fluxo),an=audio.createAnalyser(),amostras=new Uint8Array(512),g=gravador;
+        an.fftSize=512;fonte.connect(an);let falou=false,ultimo=Date.now();
+        const vigia=setInterval(()=>{
+          if(g.state!=="recording"){clearInterval(vigia);fonte.disconnect();return}
+          an.getByteTimeDomainData(amostras);
+          const nivel=Math.sqrt(amostras.reduce((t,v)=>t+(v-128)**2,0)/amostras.length);
+          if(nivel>6){falou=true;ultimo=Date.now()}
+          if(Date.now()-ultimo>(falou?1600:6000))g.stop();
+        },100);
+      }catch(e){}
     }catch(e){gravador=null;msg("Microphone unavailable, sir. Check Safari's permissions.")}
     finally{aPedir=false}
   };
@@ -516,6 +602,108 @@ function prefVoz(){let p={};try{p=JSON.parse(localStorage.getItem("voz"))||{}}ca
       leitor.onended=leitor.onerror=fim;leitor.src=a.src;estado(2);await leitor.play();
     }catch(e){if(meu===pedido){aFalar=false;normal(t)}}
   };
+})();
+</script>
+<script>
+(()=>{
+  const leitor=new Audio(),antes=falar,vozes={en:"en_GB-alan-medium",pt:"pt_PT-tugão-medium"};
+  let motor=null,pedido=0,avisado={};
+  const silencio="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+  document.addEventListener("click",()=>{leitor.src=silencio;leitor.play().catch(()=>{})},{once:true,capture:true});
+  const calar=()=>{pedido++;leitor.pause()};
+  document.getElementById("orbe").addEventListener("click",calar,true);
+  document.getElementById("som").addEventListener("click",calar);
+  falar=async t=>{
+    calar();const meu=pedido,id=vozes[lingua.slice(0,2)];
+    if(!voz||temPuter()||!id){antes(t);return}
+    aFalar=true;rec?.abort();window.speechSynthesis?.cancel();estado(1);
+    let passo="engine";
+    try{
+      if(!avisado[id]){avisado[id]=true;$("estado").textContent="Loading male voice…"}
+      motor=motor||await import("https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/+esm").catch(()=>import("https://esm.sh/@mintplex-labs/piper-tts-web@1.0.4"));
+      passo="voice data";
+      const gerar=v=>motor.predict({text:t.replace(/[*#_`]/g,"").slice(0,600),voiceId:v},p=>{if(p.total)$("estado").textContent="Downloading voice "+Math.round(p.loaded*100/p.total)+"%"});
+      let wav;
+      try{wav=await gerar(id)}catch(e){if(id!=="pt_PT-tugão-medium")throw e;vozes.pt="pt_BR-faber-medium";wav=await gerar(vozes.pt)}
+      if(meu!==pedido||!voz)return;
+      leitor.onended=leitor.onerror=()=>{URL.revokeObjectURL(leitor.src);fim()};
+      passo="playback";leitor.src=URL.createObjectURL(wav);estado(2);await leitor.play();
+    }catch(e){if(meu!==pedido)return;aFalar=false;msg("The male voice couldn't run here ("+passo+"): "+(e?.message||"unknown error"));antes(t)}
+  };
+})();
+</script>
+<style>
+#painelDef button{width:100%;margin:5px 0}
+header{flex-direction:row;justify-content:space-between;padding:10px 0}
+header span{width:auto}
+header span button{flex:none;padding:6px 12px}
+h1{font-size:1.1rem}
+nav{gap:6px;-webkit-mask:linear-gradient(90deg,#000 88%,transparent)}
+nav button{flex:none}
+</style>
+<dialog id="painelDef" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);width:min(320px,90vw)"><p>Settings</p><div id="defs"></div><form method="dialog" style="padding:0;display:block"><button>Close</button></form></dialog>
+<script>
+(()=>{
+  const g=id=>document.getElementById(id),painel=g("painelDef"),b=document.createElement("button");
+  b.type="button";b.textContent="⚙ Settings";b.onclick=()=>painel.showModal();
+  g("som").before(b);
+  for(const id of["sessao","entrar","chave"])g("defs").append(g(id));
+  const nav=document.querySelector("nav"),limpar=[...nav.children].find(x=>x.textContent==="Clear chat");
+  if(limpar)nav.append(limpar);
+  [...nav.children].find(x=>x.textContent==="Change voice")?.remove();
+})();
+</script>
+<style>
+#painelDef{width:min(360px,92vw);max-height:85vh;overflow:auto;border-radius:20px!important;padding:18px}
+#painelDef h2{font:11px ui-monospace,Menlo,monospace;letter-spacing:.2em;color:var(--glow);margin:18px 0 6px;text-transform:uppercase}
+#painelDef small{display:block;opacity:.65;margin-bottom:4px}
+#painelDef .perigo{color:#ff9d8f;border-color:#ff9d8f66}
+</style>
+<script>
+(()=>{
+  const d=document.getElementById("painelDef"),caixa=document.getElementById("defs"),g=id=>document.getElementById(id);
+  d.querySelector("p").textContent="Settings · Definições";
+  const titulo=t=>{const h=document.createElement("h2");h.textContent=t;caixa.append(h)};
+  const nota=t=>{const n=document.createElement("small");n.textContent=t;caixa.append(n)};
+  const botao=(t,fn,perigo)=>{const b=document.createElement("button");b.type="button";b.textContent=t;if(perigo)b.className="perigo";b.onclick=()=>fn(b);caixa.append(b);return b};
+  const ler=k=>{try{return localStorage.getItem(k)}catch(e){return null}},pôr=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  titulo("Conta");nota("Iniciar sessão serve só para o cumprimento.");caixa.append(g("sessao"));
+  titulo("Inteligência");nota("Opcional. O modo gratuito funciona sem isto.");caixa.append(g("entrar"),g("chave"));
+  titulo("Voz e ecrã");
+  const rotulo=()=>voz?"Voz: ligada":"Voz: desligada";
+  botao(rotulo(),b=>{g("som").click();pôr("som",voz?"1":"0");b.textContent=rotulo()});
+  if(ler("som")==="0"&&voz)g("som").click();
+  caixa.lastChild.textContent=rotulo();
+  const arranque=()=>ler("semArranque")?"Ecrã de arranque: desligado":"Ecrã de arranque: ligado";
+  botao(arranque(),b=>{pôr("semArranque",ler("semArranque")?"":"1");b.textContent=arranque()});
+  if(ler("semArranque"))g("boot")?.remove();
+  titulo("Dados neste telemóvel");
+  const apagar=(t,fn)=>botao(t,b=>{if(b.dataset.ok){fn();b.textContent="Apagado";delete b.dataset.ok}else{b.dataset.ok=1;b.textContent="Toca outra vez para confirmar";setTimeout(()=>{delete b.dataset.ok;b.textContent=t},3000)}},true);
+  apagar("Apagar conversa",()=>{g("log").textContent="";hist=[];document.body.classList.remove("conversa");pôr("conversa","[]")});
+  apagar("Apagar tarefas",()=>{tarefas.length=0;guardar()});
+  apagar("Apagar memória",()=>gravarFactos([]));
+  g("som").hidden=true;
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+body,button,input,dialog{font-family:"Share Tech Mono",ui-monospace,monospace}
+h1,#estado{font-family:"Orbitron",sans-serif}
+#fita{overflow:hidden;white-space:nowrap;font-size:10px;letter-spacing:.2em;color:var(--glow);opacity:.6;flex:none}
+#fita span{display:inline-block;padding-left:100%;animation:correr 22s linear infinite}
+@keyframes correr{to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){#fita span{animation:none;padding:0}}
+</style>
+<script>
+(()=>{
+  const fita=document.createElement("div"),t=document.createElement("span");fita.id="fita";fita.setAttribute("aria-hidden","true");fita.append(t);
+  document.querySelector("header").after(fita);
+  const atualizar=()=>{t.textContent=["SYS ONLINE",navigator.onLine?"NET LINK STABLE":"NET LINK LOST","DISPLAY "+innerWidth+"x"+innerHeight,"LANG "+navigator.language.toUpperCase(),"TASKS "+tarefas.length,"MEMORY "+lerFactos().length,"DATE "+new Date().toLocaleDateString("en-GB")].join("  //  ")};
+  atualizar();t.addEventListener("animationiteration",atualizar);
+  document.addEventListener("click",e=>{
+    if(!voz||!e.target.closest("button"))return;
+    try{audio=audio||new AudioContext();audio.resume();const o=audio.createOscillator(),v=audio.createGain(),n=audio.currentTime;o.type="square";o.frequency.setValueAtTime(1400,n);o.frequency.exponentialRampToValueAtTime(2600,n+.05);v.gain.setValueAtTime(.025,n);v.gain.exponentialRampToValueAtTime(.001,n+.07);o.connect(v).connect(audio.destination);o.start(n);o.stop(n+.08)}catch(x){}
+  });
 })();
 </script>
 </body>
