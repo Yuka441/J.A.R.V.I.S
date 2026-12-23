@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#04121c">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
 <link rel="manifest" href="manifest.json">
-<title>J.A.R.V.I.S</title>
+<title>J.A.R.V.I.S.</title>
 <meta name="claude:search" content="A futuristic J.A.R.V.I.S.-style assistant in English. You type or say Hey Jarvis, it answers aloud, searches the web, keeps tasks and sets timers. It has an animated holographic sphere on a dark blue background.">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -373,9 +373,30 @@ async function pt(q){
     if(PT.test(s))return await maisPt(s);
   }catch(e){return "Não consigo ligar à rede, chefe."}
 }
+const COMANDO=/^(note|anota|adiciona|add|remind|remember|lembra|memoriza|complete|delete|remove|forget|esquece|show|mostra|set|timer|temporizador|call|send|message|text|navigate|directions|take me|play|open|create|make|build|design|generate|status|brief|focus|stand down|what do you|o que te lembras)\b|\b(que horas|what time|que dia é|what day|weather|que tempo|como está o tempo|temporizador|timer|tasks|tarefas)\b/i;
+let trocas=[];
+async function aberta(q){
+  const factos=lerFactos();
+  const sistema="You are J.A.R.V.I.S., a helpful assistant. Reply in the same language as the user, in at most 4 short sentences, plain text. Today is "+new Date().toLocaleDateString("en-GB")+"."+(factos.length?" Facts about the user: "+factos.join("; "):"");
+  if(window.motorLocal){
+    const o=await window.motorLocal.chat.completions.create({messages:[{role:"system",content:sistema},...trocas.slice(-6),{role:"user",content:q}],max_tokens:300,temperature:.6});
+    const l=o.choices?.[0]?.message?.content?.trim();if(!l)throw 0;
+    trocas.push({role:"user",content:q},{role:"assistant",content:l});return l;
+  }
+  const x=await fetch("https://text.pollinations.ai/openai",{method:"POST",signal:AbortSignal.timeout(40000),headers:{"content-type":"application/json"},body:JSON.stringify({model:"openai-fast",messages:[{role:"system",content:sistema},...trocas.slice(-6),{role:"user",content:q}]})});
+  if(!x.ok)throw new Error("HTTP "+x.status+" "+(await x.text()).slice(0,160));
+  const t=(await x.json()).choices?.[0]?.message?.content?.trim();
+  if(!t)throw 0;
+  trocas.push({role:"user",content:q},{role:"assistant",content:t});return t;
+}
 async function enviar(q){
   q=q.trim();if(!q||ocupado)return;
   msg(q,true);$("txt").value="";lingua="en-GB";
+  if(!temPuter()&&!lerChave()&&!COMANDO.test(q)){
+    ocupado=true;estado(1);const d=msg("…");
+    try{const t=await aberta(q);d.remove();lingua=PT.test(t)?"pt-PT":"en-GB";responder(t);ocupado=false;return}
+    catch(e){d.remove();ocupado=false;estado(0)}
+  }
   if(!temPuter()&&!lerChave()){ocupado=true;const p=await pt(q);ocupado=false;if(p){lingua="pt-PT";responder(p);return}}
   ligacao=null;const l=local(q);if(l){responder(l);if(ligacao){const k=document.createElement("a");k.href=ligacao.url;k.target="_blank";k.rel="noopener";k.textContent=ligacao.rotulo;$("log").lastChild.append(k);$("log").scrollTop=1e9}return}
   ocupado=true;estado(1);const d=msg("…");
@@ -734,7 +755,7 @@ h1,#estado{font-family:"Orbitron",sans-serif}
 <script>
 (()=>{
   const c=document.getElementById("defs"),h=document.createElement("h2"),p=document.createElement("small");
-  h.textContent="Privacy";p.textContent="Tasks, memory and chat stay on this device. Weather and Wikipedia searches are sent to those services. With AI on, your questions go to Puter or Anthropic. The microphone uses your browser's or Puter's speech recognition. Fan project, not affiliated with Marvel.";
+  h.textContent="Privacy";p.textContent="Tasks, memory and chat stay on this device. Weather and Wikipedia searches are sent to those services. In free mode, general questions and saved memories are sent to Pollinations. With AI on, your questions go to Puter or Anthropic. The microphone uses your browser's or Puter's speech recognition. Fan project, not affiliated with Marvel.";
   c.append(h,p);
   if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
@@ -1028,6 +1049,59 @@ canvas#orbe.responde{animation:onda .7s ease-out!important}
   };
   const arr=[...g("defs").children].find(x=>x.textContent.startsWith("Voice:"));
   arr?arr.after(b):g("defs").append(b);
+})();
+</script>
+<script>
+(()=>{
+  const b=document.createElement("button"),n=document.createElement("small"),g=document.getElementById("defs");
+  b.type="button";b.textContent="Test free AI";n.style.overflowWrap="anywhere";
+  b.onclick=async()=>{
+    b.textContent="Testing…";n.textContent="";
+    try{n.textContent="Working: "+await aberta("What is the capital of Japan? Answer in one word.")}
+    catch(e){n.textContent="Failed: "+(e?.message||e?.name||"no answer from the service")}
+    b.textContent="Test free AI";
+  };
+  const api=document.getElementById("chave");api.after(b,n);
+})();
+</script>
+<script>
+(()=>{
+  const log=document.getElementById("log");
+  const naoSabe=/beyond my free mode|i found nothing|i have no answer|can't read the news|não encontrei|não percebi|wikipédia|wikipedia/i;
+  new MutationObserver(()=>{
+    for(const d of log.querySelectorAll(".m:not(.eu)")){
+      const t=d.firstChild?.textContent||"";
+      if(d.dataset.google||!naoSabe.test(t))continue;
+      let p=d.previousElementSibling;while(p&&!p.classList.contains("eu"))p=p.previousElementSibling;
+      if(!p)continue;
+      d.dataset.google="1";
+      const q=p.firstChild.textContent.replace(/^(pesquisa(r)?( no google)?|procura( no google)?|search( google)?( for)?|google)\s+/i,"");
+      const a=document.createElement("a");a.href="https://www.google.com/search?q="+encodeURIComponent(q);a.target="_blank";a.rel="noopener";a.textContent="🔎 Search on Google";
+      a.style.cssText="display:block;margin-top:8px;padding:8px 0;color:var(--glow);font-weight:600";d.append(a);
+    }
+    log.scrollTop=log.scrollHeight;
+  }).observe(log,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+<script>
+(()=>{
+  const b=document.createElement("button"),n=document.createElement("small");
+  b.type="button";b.textContent="Download offline AI";
+  n.textContent="Free and unlimited. Large download (about 1 GB), use Wi-Fi. Less capable than online AI and may not run on some phones.";
+  document.getElementById("chave").after(b,n);
+  const modelo=/iphone|ipad|android/i.test(navigator.userAgent)?"Llama-3.2-1B-Instruct-q4f16_1-MLC":"Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+  let ocupada=false;
+  b.onclick=async()=>{
+    if(ocupada||window.motorLocal)return;
+    if(!navigator.gpu){n.textContent="This browser can't run offline AI (no WebGPU). Update iOS or try Chrome on a PC.";return}
+    ocupada=true;b.textContent="Starting…";
+    try{
+      const lib=await import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm");
+      window.motorLocal=await lib.CreateMLCEngine(modelo,{initProgressCallback:p=>{b.textContent="Downloading "+Math.round(p.progress*100)+"%";n.textContent=p.text}});
+      b.textContent="Offline AI: ready";n.textContent="Ask me anything, sir.";msg("Offline AI is ready, sir.");
+    }catch(e){b.textContent="Download offline AI";n.textContent="Failed: "+(e?.message||e)}
+    ocupada=false;
+  };
 })();
 </script>
 </body>
