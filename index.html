@@ -145,6 +145,50 @@ header button{min-height:34px;opacity:.9}
 </style>
 <style>@media(max-width:899px){body canvas#orbe{height:31vh}body.conversa canvas#orbe{height:21vh}#hud #rede{display:none}}
 @media(max-width:899px) and (max-height:720px){body canvas#orbe{height:24vh}body.conversa canvas#orbe{height:16vh}}</style>
+<style>
+header{border-bottom:1px solid color-mix(in srgb,var(--glow) 25%,transparent)}
+h1{letter-spacing:.34em}
+header button,nav button{background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 22%,transparent),#061a29 55%,#04111c)!important;border:1px solid color-mix(in srgb,var(--glow) 45%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--glow) 60%,transparent),inset 0 -3px 0 #0008}
+header button:active,nav button:active,#f>button:active{transform:translateY(2px);box-shadow:inset 0 2px 8px #000a}
+#hud{gap:6px!important;border:0!important;background:none!important;padding:6px 0!important;clip-path:none}
+#hud span{flex:1;text-align:center;padding:6px 4px;background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 18%,transparent),#04111c99);border-top:2px solid var(--glow);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+#estado{align-self:center;padding:4px 18px;background:linear-gradient(90deg,transparent,#ffb54722,transparent);border-block:1px solid #ffb54744}
+#log .m{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--glow) 35%,transparent),0 6px 14px #0009;border-left:3px solid var(--glow)}
+#log .m.eu{border-left-width:1px;border-right:3px solid var(--warm)}
+#f{background:linear-gradient(180deg,#0b2b40,#04111c)!important;border:1px solid color-mix(in srgb,var(--glow) 40%,transparent)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--glow) 50%,transparent),0 -6px 20px color-mix(in srgb,var(--glow) 12%,transparent)}
+#f>button:last-child{background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 60%,#fff),var(--glow) 55%,color-mix(in srgb,var(--glow) 65%,#000))!important;box-shadow:inset 0 -3px 0 #0005,0 0 16px color-mix(in srgb,var(--glow) 45%,transparent)!important}
+</style>
+<style>
+@media(max-width:899px){
+  body.conversa canvas#orbe{height:19vh!important}
+  body.conversa #estado{font-size:.62rem;padding:1px 14px;margin:0 0 2px}
+  #expandir{position:absolute;right:14px;margin-top:-20px;z-index:4}
+  #log{padding-top:4px}
+  #log .m{padding:7px 12px!important;margin-block:5px!important;line-height:1.4}
+  #log .m::before{border:0!important;padding:0!important;margin:0 0 2px!important;font-size:9px;opacity:.7}
+  #log .m[data-h]::after{margin:0!important;font-size:9px}
+  #log .acoes{margin:2px 0 0;float:none}
+  #log .acoes button{min-height:28px;padding:0 10px 0 0;font-size:10px}
+  #log .m:not(.eu)[data-h]::after{line-height:28px;margin-top:-28px!important;pointer-events:none}
+  #log .m:not(.eu){min-width:230px;display:flow-root}
+}
+</style>
+<style>#estado{transition:letter-spacing .5s,opacity .5s,text-shadow .5s}</style>
+<style>
+dialog[open]{animation:abrir .28s ease-out}
+@keyframes abrir{from{opacity:0;transform:translateY(16px) scale(.96)}}
+dialog::backdrop{background:#01060ccc;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#painelDef,#ajuda,#painelSessao{background:linear-gradient(160deg,#0c2f47,#04111d 70%)!important;border:1px solid color-mix(in srgb,var(--glow) 50%,transparent)!important;border-top:3px solid var(--glow)!important;box-shadow:0 0 34px color-mix(in srgb,var(--glow) 30%,transparent),inset 0 1px 0 color-mix(in srgb,var(--glow) 40%,transparent)!important;border-radius:18px!important}
+#painelDef>p{font:600 1.1rem "Orbitron",sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:center;margin:2px 0 8px}
+#painelDef h2,#ajuda h2{display:flex;align-items:center;gap:8px}
+#painelDef h2::after,#ajuda h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--glow) 60%,transparent),transparent)}
+#painelDef #defs>button,#ajuda div button{border-radius:12px!important;border:1px solid color-mix(in srgb,var(--glow) 35%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 16%,transparent),#061a29cc);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--glow) 35%,transparent),0 3px 0 #0007}
+#painelDef #defs>button:active,#ajuda div button:active{transform:translateY(2px);box-shadow:none}
+#ajuda div{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+#ajuda div button{text-align:left;white-space:normal;line-height:1.3;min-height:52px!important;padding:8px 10px!important}
+#painelDef form button,#ajuda>button{width:100%;margin-top:14px;border-radius:12px;border-color:var(--glow);letter-spacing:.14em;text-transform:uppercase}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+</style>
 </head>
 <body>
 <dialog id="painelSessao" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:min(320px,90vw)">
@@ -222,12 +266,17 @@ function falar(t){
   u.lang=lingua;u.pitch=.85;
   const v=speechSynthesis.getVoices();u.voice=!lingua.startsWith("en")?v.find(x=>x.lang.replace("_","-")===lingua)||v.find(x=>x.lang.slice(0,2)===lingua.slice(0,2))||null:v.find(x=>x.lang==="en-GB"&&/daniel|male|george|arthur/i.test(x.name))||v.find(x=>x.lang==="en-GB")||null;
   const p=prefVoz(),esc=v.find(x=>x.name===p.nome&&x.lang.slice(0,2)===lingua.slice(0,2));
-  const homem=/daniel|arthur|george|oliver|ryan|joaquim|duarte|cristiano|felipe|jorge|diego|juan|thomas|nicolas|martin|markus|luca|\bmale\b/i;
-  const mesma=v.filter(x=>x.lang.slice(0,2)===lingua.slice(0,2)&&homem.test(x.name));
-  const masc=mesma.find(x=>x.lang.replace("_","-")===lingua)||mesma[0];
-  if(masc)u.voice=masc;u.pitch=masc?.85:.6;u.rate=1;
+  const homem=/daniel|arthur|george|ryan|thomas|oliver|joaquim|duarte|cristiano|felipe|antonio|jorge|henri|conrad|\bmale\b/i,boa=/premium|enhanced|natural|neural|melhorad|aprimorad|google|online/i,ma=/eloquence|compact|espeak|grandma|grandpa|rocko|shelley|sandy|flo|eddy|reed|albert|zarvox|whisper|bells|boing|bubbles|jester|organ|trinoids|cellos|wobble|bahh|news/i;
+  const nivel=x=>(x.lang.replace("_","-")===lingua?4:0)+(boa.test(x.name+" "+x.voiceURI)?6:0)+(homem.test(x.name)?5:0)-(ma.test(x.name)?20:0);
+  const melhor=v.filter(x=>x.lang.slice(0,2)===lingua.slice(0,2)).sort((a,b)=>nivel(b)-nivel(a))[0];
+  if(melhor)u.voice=melhor;u.pitch=melhor&&homem.test(melhor.name)?.95:.8;u.rate=1.03;
+  if(lingua.startsWith("pt")){
+    const pt=v.filter(x=>x.lang.slice(0,2)==="pt"&&!ma.test(x.name));
+    const f=pt.find(x=>x.lang.replace("_","-")==="pt-PT"&&boa.test(x.name+" "+x.voiceURI))||pt.find(x=>x.lang.replace("_","-")==="pt-PT")||pt[0];
+    if(f){u.voice=f;u.lang=f.lang}u.pitch=1;u.rate=1;
+  }
   aFalar=true;rec?.abort();estado(2);
-  u.onend=u.onerror=fim;speechSynthesis.speak(u);
+  u.onend=u.onerror=fim;u.onboundary=()=>{pico=1;ultimoPico=performance.now()};speechSynthesis.speak(u);
 }
 function responder(t){msg(t);falar(t)}
 let tarefas=[],temps=[];
@@ -236,7 +285,7 @@ const guardar=()=>{try{localStorage.setItem("tarefas",JSON.stringify(tarefas))}c
 const lista=()=>tarefas.length?"Your tasks:\n"+tarefas.map((t,i)=>`${i+1}. ${t}`).join("\n"):"You have no pending tasks, sir.";
 setInterval(()=>{
   const n=Date.now(),fim=temps.filter(f=>f<=n);temps=temps.filter(f=>f>n);
-  $("temps").textContent=temps.map(f=>{const s=Math.ceil((f-n)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}).join("   ");
+  $("temps").textContent=temps.map(f=>{const s=Math.ceil((f-n)/1000);return (s>=3600?Math.floor(s/3600)+"h":"")+String(Math.floor(s%3600/60)).padStart(s>=3600?2:1,"0")+":"+String(s%60).padStart(2,"0")}).join("   ");
   if(fim.length)responder("Your timer is done, sir.");
 },500);
 let ligacao=null;
@@ -277,13 +326,16 @@ function local(q){
 }
 const sorte=a=>a[Math.floor(Math.random()*a.length)];
 const obter=async u=>{const x=await fetch(u);if(!x.ok)throw 0;return x.json()};
+const PIADAS={"pt": ["Porque é que o computador foi ao médico? Porque apanhou um vírus.", "O que diz um zero a um oito? Belo cinto!", "O que diz uma parede à outra? Encontramo-nos no canto.", "Porque é que o livro de matemática estava triste? Tinha demasiados problemas.", "O que é um pontinho verde no Polo Norte? Uma ervilha perdida.", "Qual é o animal mais antigo? A zebra, porque ainda está a preto e branco.", "O que faz uma abelha no ginásio? Zum-ba.", "Porque é que o esqueleto não foi à festa? Não tinha corpo para isso.", "O que diz o pato à pata? Vem quá.", "Qual é o cúmulo da rapidez? Fechar a gaveta e deixar a chave lá dentro.", "Porque é que o programador usa óculos? Porque não consegue ver C sharp.", "O que diz o teclado ao rato? Não me apontes.", "Porque é que o relógio foi preso? Porque batia horas.", "O que é que o tomate foi fazer ao banco? Tirar um extrato.", "Porque é que o Wi-Fi e o router discutiram? Falta de ligação."], "en": ["Why do programmers prefer dark mode? Because light attracts bugs.", "I would tell you a UDP joke, sir, but you might not get it.", "There are 10 kinds of people: those who read binary and those who don't.", "Why did the scarecrow win an award? He was outstanding in his field.", "I'm reading a book about anti-gravity. It's impossible to put down.", "Why don't skeletons fight each other? They don't have the guts.", "Parallel lines have so much in common. It's a shame they'll never meet.", "Why did the computer get cold? It left its Windows open.", "What do you call a fake noodle? An impasta.", "Why can't a bicycle stand up by itself? It's two tired.", "I asked the librarian for a book on paranoia. She whispered, it's right behind you.", "Why did the robot go on holiday? To recharge.", "What do you call a bear with no teeth? A gummy bear.", "Why did the coffee file a police report? It got mugged.", "I used to hate facial hair, but then it grew on me."]};
+const saco={pt:[],en:[]};
+function piada(l){if(!saco[l].length)saco[l]=[...PIADAS[l]].sort(()=>Math.random()-.5);return saco[l].pop()}
 async function livre(q){
   const s=q.toLowerCase().replace(/[.?!]+$/,"");let m;
   if(/^(hi|hello|hey)( jarvis)?$/.test(s))return sorte(["Hello, sir.","At your service, sir."]);
   if(/how are you/.test(s))return "Running at full capacity, sir. Kind of you to ask.";
   if(/who are you|your name/.test(s))return "I am J.A.R.V.I.S., your personal assistant, sir.";
   if(/thank/.test(s))return "Always a pleasure, sir.";
-  if(/joke/.test(s))return sorte(["Why do programmers prefer dark mode? Because light attracts bugs.","I would tell you a UDP joke, sir, but you might not get it.","There are 10 kinds of people: those who read binary and those who don't."]);
+  if(/joke/.test(s))return piada("en");
   if(/flip a coin/.test(s))return sorte(["Heads, sir.","Tails, sir."]);
   if(/roll (a )?(die|dice)/.test(s))return "You rolled a "+(1+Math.floor(Math.random()*6))+", sir.";
   const c=s.replace(/^(what is|what's|calculate)\s+/,"").replace(/plus/g,"+").replace(/minus/g,"-").replace(/times|multiplied by|x/g,"*").replace(/divided by|over/g,"/");
@@ -350,7 +402,7 @@ async function pt(q){
   if(/como estás|tudo bem/.test(s))return "A funcionar em pleno, chefe.";
   if(/quem és|como te chamas/.test(s))return "Sou o J.A.R.V.I.S., o seu assistente.";
   if(/obrigad/.test(s))return "Sempre às ordens, chefe.";
-  if(/piada/.test(s))return sorte(["Porque é que o computador foi ao médico? Porque apanhou um vírus.","O que diz um zero a um oito? Belo cinto!"]);
+  if(/piada|anedota/.test(s))return piada("pt");
   if(/que horas/.test(s))return "São "+d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})+".";
   if(/que dia é/.test(s))return "Hoje é "+d.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"})+".";
   if(m=s.match(/temporizador\D*(\d+)\s*(seg|min|hora)/)){const ms=m[1]*{seg:1e3,min:6e4,hora:36e5}[m[2]];if(ms>864e5)return "O máximo são 24 horas.";temps.push(Date.now()+ms);return "Temporizador definido, chefe."}
@@ -377,7 +429,7 @@ const COMANDO=/^(note|anota|adiciona|add|remind|remember|lembra|memoriza|complet
 let trocas=[];
 async function aberta(q){
   const factos=lerFactos();
-  const sistema="You are J.A.R.V.I.S., a helpful assistant. Reply in the same language as the user, in at most 4 short sentences, plain text. Today is "+new Date().toLocaleDateString("en-GB")+"."+(factos.length?" Facts about the user: "+factos.join("; "):"");
+  const sistema="You are J.A.R.V.I.S., a helpful assistant created by Yuka. Reply in the same language as the user, in at most 4 short sentences, plain text. Today is "+new Date().toLocaleDateString("en-GB")+"."+(factos.length?" Facts about the user: "+factos.join("; "):"");
   if(window.motorLocal){
     const o=await window.motorLocal.chat.completions.create({messages:[{role:"system",content:sistema},...trocas.slice(-6),{role:"user",content:q}],max_tokens:300,temperature:.6});
     const l=o.choices?.[0]?.message?.content?.trim();if(!l)throw 0;
@@ -389,9 +441,81 @@ async function aberta(q){
   if(!t)throw 0;
   trocas.push({role:"user",content:q},{role:"assistant",content:t});return t;
 }
+let cronometro=0,segredo=0,tentativas=0,adivinha=null;
+async function extra(q){
+  const s=q.toLowerCase().replace(/[?!]+$/,"").replace(/\.$/,"").trim();let m;
+  const n=v=>(+v.toFixed(2)).toLocaleString("pt-PT");
+  if(/^(o que sabes fazer|ajuda|help|what can you do)$/.test(s))return "Experimente: «10 km em milhas», «50 euros em dólares», «horas em Tóquio», «inicia o cronómetro», «escolhe entre pizza ou sushi», «número entre 1 e 100», «gera uma palavra-passe», «adiciona leite às compras», «adivinha», «jogo de adivinhar o número», «pedra», «divide 60 por 4», «quantos dias até 10/06», «curiosidade», «traduz bom dia para inglês», «pôr do sol», «próximo feriado», «o que aconteceu hoje».";
+  if(m=s.match(/^(?:converte |quanto s[ãa]o |convert )?(\d+(?:[.,]\d+)?)\s*(km|milhas|miles|kg|libras|pounds|c|celsius|f|fahrenheit|cm|polegadas|inches|metros|p[ée]s|feet)\s*(?:em|para|in|to)\s*(\S+)$/)){
+    const v=+m[1].replace(",","."),a=m[2],b=m[3];
+    const t=[[/^km$/,/^(milhas|miles)$/,x=>x*.621371],[/^(milhas|miles)$/,/^km$/,x=>x*1.609344],[/^kg$/,/^(libras|pounds)$/,x=>x*2.204623],[/^(libras|pounds)$/,/^kg$/,x=>x/2.204623],[/^(c|celsius)$/,/^(f|fahrenheit)$/,x=>x*9/5+32],[/^(f|fahrenheit)$/,/^(c|celsius)$/,x=>(x-32)*5/9],[/^cm$/,/^(polegadas|inches)$/,x=>x/2.54],[/^(polegadas|inches)$/,/^cm$/,x=>x*2.54],[/^metros$/,/^(p[ée]s|feet)$/,x=>x*3.28084],[/^(p[ée]s|feet)$/,/^metros$/,x=>x/3.28084]].find(c=>c[0].test(a)&&c[1].test(b));
+    if(t)return `${n(v)} ${a} = ${n(t[2](v))} ${b}.`;
+  }
+  const moedas={euro:"EUR",euros:"EUR","dólar":"USD","dólares":"USD",dolares:"USD",dollars:"USD",libras:"GBP",pounds:"GBP",reais:"BRL",ienes:"JPY",francos:"CHF"};
+  if(m=s.match(/(\d+(?:[.,]\d+)?)\s*(euros?|d[óo]lar(?:es)?|dollars|libras|pounds|reais|ienes|francos)\s*(?:em|para|in|to)\s*(euros?|d[óo]lar(?:es)?|dollars|libras|pounds|reais|ienes|francos)/)){
+    const v=+m[1].replace(",","."),de=moedas[m[2]],pa=moedas[m[3]];
+    if(de===pa)return "É a mesma moeda, chefe.";
+    try{const j=await obter(`https://api.frankfurter.app/latest?amount=${v}&from=${de}&to=${pa}`);return `${n(v)} ${de} = ${n(j.rates[pa])} ${pa} (taxa de ${j.date}).`}catch(e){return "Não consigo obter o câmbio agora."}
+  }
+  const fusos={"tóquio":"Asia/Tokyo",tokyo:"Asia/Tokyo",londres:"Europe/London",london:"Europe/London","nova iorque":"America/New_York","new york":"America/New_York",paris:"Europe/Paris","são paulo":"America/Sao_Paulo",luanda:"Africa/Luanda",maputo:"Africa/Maputo",dubai:"Asia/Dubai",sydney:"Australia/Sydney","los angeles":"America/Los_Angeles",lisboa:"Europe/Lisbon"};
+  if((m=s.match(/(?:horas|time)(?: s[ãa]o| is it)? (?:em|no|na|in) (.+)$/))&&fusos[m[1]])return `Em ${m[1].replace(/(^|\s)\S/g,c=>c.toUpperCase())} são ${new Date().toLocaleTimeString("pt-PT",{timeZone:fusos[m[1]],hour:"2-digit",minute:"2-digit"})}.`;
+  if(/^(inicia|começa|start)( o| the)? (cron[óo]metro|stopwatch)/.test(s)){cronometro=Date.now();return "Cronómetro iniciado."}
+  if(/^(para|parar|stop)( o| the)? (cron[óo]metro|stopwatch)/.test(s)){if(!cronometro)return "O cronómetro não está a contar.";const d=(Date.now()-cronometro)/1000;cronometro=0;return `Tempo: ${Math.floor(d/60)} min e ${(d%60).toFixed(1)} s.`}
+  if(m=s.match(/^(?:escolhe|choose)(?: entre| between)? (.+)$/)){const o=m[1].split(/\s+(?:ou|or)\s+|,\s*/).filter(Boolean);if(o.length>1)return "Escolho: "+sorte(o)+"."}
+  if(m=s.match(/(?:n[úu]mero|number)(?: aleat[óo]rio)? (?:entre|between) (\d+) (?:e|and) (\d+)/)){const a=Math.min(+m[1],+m[2]),b=Math.max(+m[1],+m[2]);return "O número é "+(a+Math.floor(Math.random()*(b-a+1)))+"."}
+  if(/(gera|cria|generate).*(palavra-passe|password)/.test(s)){const c="abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!#$%&*?",a=crypto.getRandomValues(new Uint32Array(16));return "Palavra-passe: "+[...a].map(x=>c[x%c.length]).join("")+"\nCopie-a e apague o chat depois."}
+  if(adivinha){const a=adivinha;adivinha=null;if(s.includes(a))return "Certo, chefe! Era "+a+".";if(/desisto|resposta/.test(s))return "Era: "+a+"."}
+  if(/adivinha(?!r)|charada/.test(s)){const [p,a]=sorte([["O que tem dentes mas não morde?","pente"],["O que quanto mais se tira, maior fica?","buraco"],["O que anda com os pés na cabeça?","piolho"],["O que é que sobe e nunca desce?","idade"]]);adivinha=a;return p+" (responda, ou diga «desisto»)"}
+  if(/jog(o|ar).*(adivinhar|n[úu]mero)/.test(s)){segredo=1+Math.floor(Math.random()*100);tentativas=0;return "Pensei num número entre 1 e 100. Qual é?"}
+  if(segredo&&/^\d+$/.test(s)){tentativas++;if(+s===segredo){segredo=0;return `Acertou em ${tentativas} tentativa(s), chefe!`}return +s<segredo?"É maior.":"É menor."}
+  if(m=s.match(/^(pedra|papel|tesoura)$/)){const j=sorte(["pedra","papel","tesoura"]),ganha={pedra:"tesoura",papel:"pedra",tesoura:"papel"};return `Eu escolho ${j}. ${j===m[1]?"Empate.":ganha[m[1]]===j?"Ganhou, chefe.":"Ganhei eu."}`}
+  if(m=s.match(/divid(?:e|ir) (\d+(?:[.,]\d+)?)(?: euros?)? por (\d+)(?: pessoas)?/)){if(+m[2])return `Cada um paga ${n(+m[1].replace(",",".")/+m[2])} €.`}
+  if(m=s.match(/quantos dias (?:faltam )?(?:para|até)(?: o dia)? (\d{1,2})[\/-](\d{1,2})/)){const h=new Date();h.setHours(0,0,0,0);const d=new Date(h.getFullYear(),m[2]-1,+m[1]);if(d<h)d.setFullYear(d.getFullYear()+1);if(d.getMonth()!==m[2]-1)return "Essa data não existe.";return `Faltam ${Math.round((d-h)/864e5)} dias.`}
+  if(/curiosidade/.test(s))return sorte(["Os polvos têm três corações.","Um dia em Vénus dura mais do que um ano em Vénus.","As bananas são botanicamente bagas.","A luz do Sol demora cerca de oito minutos a chegar à Terra."]);
+  if(/motiva|inspira/.test(s))return sorte(["Um passo pequeno hoje continua a ser um passo, chefe.","Feito é melhor do que perfeito.","Comece pela parte mais fácil e o resto ganha embalo."]);
+  if(m=q.match(/^(?:traduz(?:ir)?|translate) (.+?) (?:para|to) (ingl[êe]s|english|portugu[êe]s|portuguese|espanhol|spanish|franc[êe]s|french|alem[ãa]o|german|italiano|italian)[.?!]*$/i)){
+    const l=m[2].toLowerCase(),para=/^(ing|eng)/.test(l)?"en":/^port/.test(l)?"pt":/^(esp|span)/.test(l)?"es":/^(fr)/.test(l)?"fr":/^(al|ger)/.test(l)?"de":"it",de=para==="pt"?"en":"pt";
+    try{const j=await obter(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(m[1])}&langpair=${de}|${para}`);if(j.responseStatus!=200)throw 0;return "Tradução: "+j.responseData.translatedText}catch(e){return "Não consigo traduzir agora."}
+  }
+  if(/(nascer|p[ôo]r)[ -]do[ -]sol|sunrise|sunset/.test(s)){
+    try{const w=(await obter("https://api.open-meteo.com/v1/forecast?latitude=38.72&longitude=-9.14&daily=sunrise,sunset&timezone=Europe%2FLisbon&forecast_days=1")).daily;return `Em Lisboa, o sol nasce às ${w.sunrise[0].slice(11)} e põe-se às ${w.sunset[0].slice(11)}.`}catch(e){return "Não consigo obter essa informação agora."}
+  }
+  if(/pr[óo]ximo feriado/.test(s)){
+    try{const j=await obter("https://date.nager.at/api/v3/NextPublicHolidays/PT"),f=j.find(x=>x.global);return `O próximo feriado nacional é ${f.localName}, a ${f.date.split("-").reverse().join("/")}.`}catch(e){return "Não consigo obter os feriados agora."}
+  }
+  if(/(o que aconteceu|neste dia|hoje na hist[óo]ria)/.test(s)){
+    const d=new Date(),p=v=>String(v).padStart(2,"0");
+    try{const j=await obter(`https://api.wikimedia.org/feed/v1/wikipedia/pt/onthisday/selected/${p(d.getMonth()+1)}/${p(d.getDate())}`),e=sorte(j.selected);return `Neste dia, em ${e.year}: ${e.text}`}catch(e){return "Não consigo obter essa informação agora."}
+  }
+  if(/^(mostra|lista|quais (são )?)\s*(as |minhas |as minhas )?tarefas$/.test(s))return tarefas.length?"Tarefas:\n"+tarefas.map((t,i)=>`${i+1}. ${t}`).join("\n"):"Não tem tarefas pendentes.";
+  if(m=s.match(/^(?:apaga|remove|conclui)(?: a)? tarefa (\d+)$/)){const x=+m[1]>0?tarefas.splice(m[1]-1,1):[];guardar();return x.length?"Concluída: "+x[0]+".":"Não encontro essa tarefa."}
+  if(m=s.match(/^(?:anota|adiciona (?:a )?tarefa)[:,\s]+(.+)/)){tarefas.push(m[1]);guardar();return "Anotado: "+m[1]+"."}
+  if(m=s.match(/(\d+(?:[.,]\d+)?)\s*(?:%|por cento) de (\d+(?:[.,]\d+)?)/))return `Dá ${n(m[1].replace(",",".")*m[2].replace(",",".")/100)}.`;
+  let compras=[];try{const g=JSON.parse(localStorage.getItem("compras"));if(Array.isArray(g))compras=g}catch(e){}
+  const salvar=()=>{try{localStorage.setItem("compras",JSON.stringify(compras))}catch(e){}};
+  if(m=s.match(/^(?:adiciona|p[õo]e|add) (.+?) (?:[àa]s compras|[àa] lista de compras|to (?:the )?shopping list)$/)){compras.push(m[1]);salvar();return "Adicionado às compras: "+m[1]+"."}
+  if(/(lista de compras|shopping list)/.test(s)){if(/^(apaga|limpa|clear)/.test(s)){compras=[];salvar();return "Lista de compras apagada."}return compras.length?"Compras:\n- "+compras.join("\n- "):"A lista de compras está vazia."}
+}
 async function enviar(q){
   q=q.trim();if(!q||ocupado)return;
   msg(q,true);$("txt").value="";lingua="en-GB";
+  if(/^\s*(oi|ol[áa])([\s,]+jarvis)?[\s!.?]*$/i.test(q)){lingua="pt-PT";responder("Oi, chefe! Em que posso ajudar?");return}
+  const cr=q.match(/(quem (é (o )?(teu|seu) criador|é (o )?criador|te (criou|fez|programou|construiu)|criou o jarvis)|foste (criado|feito) por quem)/i),
+    cre=/(who (created|made|built|programmed) (you|jarvis)|who(\s+i|')s your (creator|maker))/i.test(q);
+  if(cr){lingua="pt-PT";responder("Fui criado por Yuka, chefe.");return}
+  if(cre){responder("I was created by Yuka, sir.");return}
+  if(/(piada|anedota)/i.test(q)){lingua="pt-PT";responder(piada("pt"));return}
+  if(/\bjoke\b/i.test(q)){responder(piada("en"));return}
+  const ex=await extra(q);if(ex){lingua="pt-PT";responder(ex);return}
+  const al=q.match(/(alarme|alarm|acorda-me|wake me)\D*?(\d{1,2})(?:[:h.](\d{2}))?\s*(am|pm)?/i);
+  if(al){
+    let h=+al[2];const m=+(al[3]||0),ap=(al[4]||"").toLowerCase(),port=/alarme|acorda/i.test(al[1]);
+    if(ap==="pm"&&h<12)h+=12;if(ap==="am"&&h===12)h=0;
+    lingua=port?"pt-PT":"en-GB";
+    if(h>23||m>59){responder(port?"Essa hora não existe, chefe.":"That time doesn't exist, sir.");return}
+    const d=new Date();d.setHours(h,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);
+    temps.push(d.getTime());const hm=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+    responder(port?`Alarme para as ${hm}. Deixe a app aberta e o ecrã ligado.`:`Alarm set for ${hm}, sir. Keep the app open with the screen on.`);return}
   if(!temPuter()&&!lerChave()&&!COMANDO.test(q)){
     ocupado=true;estado(1);const d=msg("…");
     try{const t=await aberta(q);d.remove();lingua=PT.test(t)?"pt-PT":"en-GB";responder(t);ocupado=false;return}
@@ -407,7 +531,7 @@ async function enviar(q){
   if(!lerChave()&&!temPuter()&&!/^(create|make|build|design|generate)\b/i.test(q)){const x=await livre(q);d.textContent=x;$("log").scrollTop=1e9;ocupado=false;falar(x);return}
   if(!ai){d.remove();responder("My intelligence module is unavailable in this view. I can still handle time, date, tasks and timers.");ocupado=false;return}
   const msgs=[...hist.slice(-8),{role:"user",content:q}];
-  msgs[0]={role:"user",content:"(Instructions: you are J.A.R.V.I.S., a courteous, sharp virtual assistant with dry British wit. Always reply in the same language as the user's last message. Start the reply with that language's BCP-47 tag in square brackets, such as [pt-PT]. Use at most 3 short sentences, no formatting, and address the person as sir."+(lerFactos().length?" Facts the person asked you to remember: "+lerFactos().join("; ")+".":"")+")\n"+msgs[0].content};
+  msgs[0]={role:"user",content:"(Instructions: you are J.A.R.V.I.S., created by Yuka, a courteous, sharp virtual assistant with dry British wit. Always reply in the same language as the user's last message. Start the reply with that language's BCP-47 tag in square brackets, such as [pt-PT]. Use at most 3 short sentences, no formatting, and address the person as sir."+(lerFactos().length?" Facts the person asked you to remember: "+lerFactos().join("; ")+".":"")+")\n"+msgs[0].content};
   try{
     const web=/(weather|news|today|now|current|latest|price|score|search|who won)/i.test(q)&&!!(await ai.limits?.().catch(()=>null))?.webSearch;
     if(web)msgs[msgs.length-1]={role:"user",content:msgs[msgs.length-1].content+"\n(Today: "+new Date().toLocaleDateString("en-GB")+")"};
@@ -430,6 +554,7 @@ function ouvir(){
   rec=new SR();rec.lang="en-US";rec.continuous=true;
   rec.onresult=e=>{
     const t=e.results[e.results.length-1][0].transcript.trim();
+    if(/^(oi|oy|ol[áa])([\s,]+(jarvis|jervis))?[\s!.?]*$/i.test(t)){bip();acordadoAte=Date.now()+8000;enviar("Oi");return}
     const w=t.match(/\b(?:hey|hei|hay|ei)[,\s]+(?:jarvis|jervis|travis)\b[,.!?\s]*(.*)/i);
     if(w){bip();if(!w[1]&&temPuter()&&window.MediaRecorder){retomar=true;$("orbe").click()}else if(w[1]){acordadoAte=0;enviar(w[1])}else{acordadoAte=Date.now()+8000;responder("Yes, sir?")}}
     else if(Date.now()<acordadoAte){acordadoAte=0;enviar(t)}
@@ -458,6 +583,8 @@ let t=0;
 let rx=0,ry=0,ax=0,ay=0;
 addEventListener("pointermove",e=>{ax=e.clientX/innerWidth-.5;ay=e.clientY/innerHeight-.5},{passive:true});
 let saltar=false;
+const ondas=[];
+let nv=0,pico=0,ultimoPico=0,voz2=0,quando=performance.now();
 function desenhar(){
   if(innerWidth<900){saltar=!saltar;if(saltar){requestAnimationFrame(desenhar);return}}
   const w=c.clientWidth,h=c.clientHeight,k=devicePixelRatio||1;
@@ -465,30 +592,62 @@ function desenhar(){
   if(c.width!==Math.round(w*k))c.width=Math.round(w*k);
   if(c.height!==Math.round(h*k))c.height=Math.round(h*k);
   x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);x.setLineDash([]);
-  if(!calmo)t+=(modo?.035:.008)*(innerWidth<900?2:1);
+  const agora=performance.now(),dt=Math.min(.1,(agora-quando)/1000);quando=agora;
+  nv+=((modo?1:0)-nv)*(1-Math.exp(-dt*(modo?9:3.5)));
+  pico*=Math.exp(-dt*7.5);
+  const seg=agora/1000,ritmo=agora-ultimoPico<1100?.25+.75*pico:.35+.65*Math.abs(Math.sin(seg*9.3)*Math.sin(seg*3.7));
+  voz2+=((modo===2?ritmo:modo?.45:0)-voz2)*(1-Math.exp(-dt*(modo?18:4)));
+  if(!calmo)t+=(.008+.027*nv)*(innerWidth<900?2:1);
   rx+=((calmo?0:ay*.6)-rx)*.05;ry+=((calmo?0:ax)-ry)*.05;
   const cor=modo===1||modo===3?"#ffb547":(window.corTema||"#4fd8ff");
   const cx=w/2,cy=h/2,M=Math.min(w,h)/2-4,R=M*.6;
-  const pulso=calmo?1:1+Math.sin(t*(modo?8:3))*(modo?.1:.03);
+  const pulso=calmo?1:1+Math.sin(t*3)*.03*(1-nv)+Math.sin(t*8)*.1*nv;
   const luz=(raio,cores)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,raio);for(const[p,q]of cores)g.addColorStop(p,q);x.globalAlpha=1;x.fillStyle=g;x.beginPath();x.arc(cx,cy,raio,0,7);x.fill()};
   luz(R*1.05*pulso,[[0,cor+"cc"],[.45,cor+"66"],[1,cor+"00"]]);
   x.fillStyle=x.strokeStyle=cor;
   for(const[p,y,z]of pts){
     const a=t+ry,X=p*Math.cos(a)-z*Math.sin(a),Z=p*Math.sin(a)+z*Math.cos(a);
     const Y=y*Math.cos(rx)-Z*Math.sin(rx),Z2=y*Math.sin(rx)+Z*Math.cos(rx);
-    const d=(.7+(Z2+1)*.55)*Math.max(.8,R/110)*(modo===2&&!calmo?1+Math.sin(t*9+y*8)*.3:1);
+    const d=(.7+(Z2+1)*.55)*Math.max(.8,R/110)*(calmo?1:1+Math.sin(t*9+y*8)*.3*nv);
     x.globalAlpha=.45+(Z2+1)*.27;x.beginPath();x.arc(cx+X*R,cy+Y*R,d,0,7);x.fill();
   }
-  x.globalAlpha=.65;x.lineWidth=1.2;
-  for(let i=0;i<3;i++){x.beginPath();x.ellipse(cx,cy,R*1.28,R*(.25+i*.12),t*.5+i*Math.PI/3,0,5.2);x.stroke()}
+  x.lineCap="round";
+  for(let i=0;i<3;i++){
+    const inc=1.2+i*.08+rx*.5,gira=t*.45+i*Math.PI/3+ry*.4,cabeca=t*(2.2+i*.4)+i*2;
+    const P=an=>{const X=Math.cos(an)*R*1.32,y0=Math.sin(an)*R*1.32,Y=y0*Math.cos(inc),Z=y0*Math.sin(inc),f=3.6/(3.6-Z/M);
+      return[cx+(X*Math.cos(gira)-Y*Math.sin(gira))*f*.94,cy+(X*Math.sin(gira)+Y*Math.cos(gira))*f*.94,Z/(R*1.32)]};
+    let ant=P(0);
+    for(let j=1;j<=64;j++){
+      const an=j*Math.PI/32,p=P(an),atras=((cabeca-an)%(Math.PI*2)+Math.PI*2)%(Math.PI*2),rasto=Math.max(0,1-atras/2.2);
+      x.strokeStyle=cor;x.globalAlpha=Math.min(1,.18+(p[2]+1)*.14+rasto*.75);x.lineWidth=.7+(p[2]+1)*.4+rasto*2.6;
+      x.beginPath();x.moveTo(ant[0],ant[1]);x.lineTo(p[0],p[1]);x.stroke();ant=p;
+    }
+    const h=P(cabeca);x.fillStyle=cor;x.globalAlpha=.35;x.beginPath();x.arc(h[0],h[1],Math.max(5,M/22),0,7);x.fill();
+    x.fillStyle="#eafaff";x.globalAlpha=1;x.beginPath();x.arc(h[0],h[1],Math.max(2,M/55),0,7);x.fill();
+  }
   luz(R*.36*pulso,[[0,"#ffffff"],[.3,"#ffffffdd"],[.6,cor+"99"],[1,cor+"00"]]);
-  const arco=(raio,de,ate,larg,alfa)=>{x.strokeStyle=cor;x.globalAlpha=alfa;x.lineWidth=larg;x.beginPath();x.arc(cx,cy,raio,de,ate);x.stroke()};
-  const lg=Math.max(2,M/30),g=Math.PI/180;
-  for(let i=0;i<90;i++){const a=t*.3+i*4*g;arco(M,a,a+1.1*g,lg*.9,.75)}
-  for(const[de,ate]of[[20,170],[195,280],[290,300],[315,385]])arco(M*.9,de*g-t*.7,ate*g-t*.7,lg*1.2,.85);
-  for(let i=0;i<12;i++){const a=t+i*30*g;arco(M*.8,a,a+19*g,1.3,.6)}
-  x.fillStyle="#eafaff";x.globalAlpha=1;
-  for(const[a0,raio,vel]of[[-.9,.8,1.6],[2.3,.9,-1.2],[.5,1,.9]]){const a=a0+t*vel;x.beginPath();x.arc(cx+Math.cos(a)*M*raio,cy+Math.sin(a)*M*raio,Math.max(2.5,M/36),0,7);x.fill()}
+  const g=Math.PI/180;
+  const anel=(raio,esp,ix,iz,rot,trocos,alfa)=>{
+    const P=(a,o)=>{
+      let X=Math.cos(a)*(raio+o),Y=Math.sin(a)*(raio+o),Z=o*.9;
+      let y1=Y*Math.cos(ix+rx)-Z*Math.sin(ix+rx),z1=Y*Math.sin(ix+rx)+Z*Math.cos(ix+rx);
+      let x2=X*Math.cos(iz+ry*.6)+z1*Math.sin(iz+ry*.6),z2=-X*Math.sin(iz+ry*.6)+z1*Math.cos(iz+ry*.6);
+      const f=3.6/(3.6-z2/M);return[cx+x2*f*.9,cy+y1*f*.9,z2/M]};
+    x.fillStyle=x.strokeStyle=cor;x.lineWidth=1;
+    for(const[de,ate]of trocos){
+      const n=Math.max(1,Math.ceil((ate-de)/8));
+      for(let i=0;i<n;i++){
+        const a=rot+(de+(ate-de)*i/n)*g,b=rot+(de+(ate-de)*(i+1)/n)*g,p=P(a,-esp/2),q=P(b,-esp/2),r=P(b,esp/2),u=P(a,esp/2);
+        const luzA=Math.max(.15,Math.min(1,.55+p[2]*.6))*alfa;
+        x.globalAlpha=luzA*.8;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.lineTo(r[0],r[1]);x.lineTo(u[0],u[1]);x.closePath();x.fill();
+        x.globalAlpha=luzA;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.moveTo(u[0],u[1]);x.lineTo(r[0],r[1]);x.stroke();
+      }
+    }
+  };
+  const osc=calmo?0:Math.sin(t*.7)*.07;
+  anel(M*.98,M*.045,.14+osc,.04,t*.3,Array.from({length:90},(_,i)=>[i*4,i*4+1.2]),.85);
+  anel(M*.89,M*.075,.2-osc,-.08,-t*.7,[[20,170],[195,280],[290,300],[315,385]],1);
+  anel(M*.79,M*.025,-.16+osc,.12,t,Array.from({length:12},(_,i)=>[i*30,i*30+19]),.75);
   x.fillStyle=x.strokeStyle=cor;x.globalAlpha=.8;x.lineWidth=2;
   for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1]]){const px=dx>0?3:w-3,py=dy>0?3:h-3;x.beginPath();x.moveTo(px+22*dx,py);x.lineTo(px,py);x.lineTo(px,py+22*dy);x.stroke()}
   const hoje=new Date();x.font="10px ui-monospace,Menlo,monospace";x.globalAlpha=.75;
@@ -497,7 +656,33 @@ function desenhar(){
   x.lineWidth=1;x.globalAlpha=.35;const fora=cx-M-6;
   if(fora>20){x.beginPath();x.moveTo(8,cy);x.lineTo(Math.min(fora,54),cy);x.moveTo(w-8,cy);x.lineTo(w-Math.min(fora,54),cy);x.stroke()}
   x.globalAlpha=.75;
-  for(let i=0;i<13;i++){const a=calmo?3:modo?6+Math.abs(Math.sin(t*11+i*1.7))*20:3+Math.abs(Math.sin(t*4+i*.6))*7;for(const px of[12+i*5,w-14-i*5])x.fillRect(px,h-12-a,2,a)}
+  for(let i=0;i<13;i++){const a=calmo?3:(6+Math.abs(Math.sin(t*11+i*1.7))*20)*nv+(3+Math.abs(Math.sin(t*4+i*.6))*7)*(1-nv);for(const px of[12+i*5,w-14-i*5])x.fillRect(px,h-12-a,2,a)}
+  if(!calmo&&voz2>.01&&(window.estiloFala||"ripples")==="glow"){
+    luz(R*(.55+voz2*.6),[[0,"#ffffffee"],[.22,"#ffffffaa"],[.5,cor+"77"],[1,cor+"00"]]);
+  }
+  if(!calmo&&window.estiloFala==="ripples"){
+    if(pico>.9&&(!ondas.length||agora-ondas[ondas.length-1]>110))ondas.push(agora);
+    while(ondas.length&&agora-ondas[0]>900)ondas.shift();
+    x.strokeStyle=cor;
+    for(const o of ondas){const f=(agora-o)/900;x.globalAlpha=(1-f)*.9;x.lineWidth=3*(1-f)+.5;x.beginPath();x.arc(cx,cy,R*(.35+f*1.05),0,7);x.stroke()}
+    if(voz2>.01)luz(R*(.45+voz2*.25),[[0,"#ffffff"],[.4,cor+"99"],[1,cor+"00"]]);
+  }
+  if(!calmo&&voz2>.01&&window.estiloFala==="bars"){
+    const ap=Math.min(1,voz2*1.5),base=R*.4,n=56;
+    x.lineCap="round";x.strokeStyle="#ffffff";x.lineWidth=Math.max(2,M/55);
+    for(let i=0;i<n;i++){
+      const an=i*Math.PI*2/n-Math.PI/2,m=Math.abs(i-n/2)/(n/2);
+      const alt=voz2*R*.34*(.25+.75*Math.abs(Math.sin(seg*6+m*9)*Math.sin(seg*3.1+m*4)));
+      x.globalAlpha=ap*.85;x.beginPath();x.moveTo(cx+Math.cos(an)*base,cy+Math.sin(an)*base);x.lineTo(cx+Math.cos(an)*(base+alt),cy+Math.sin(an)*(base+alt));x.stroke();
+    }
+    luz(R*(.36+voz2*.16),[[0,"#ffffff"],[.55,"#ffffffcc"],[1,cor+"00"]]);
+    x.strokeStyle=cor;x.lineWidth=2;x.globalAlpha=ap*.9;x.beginPath();x.arc(cx,cy,base+voz2*R*.42,0,7);x.stroke();
+  }
+  if(!calmo){x.strokeStyle=cor;x.lineWidth=1.5;
+    for(let i=0;i<2;i++){const f=(t*.35+i*.5)%1;x.globalAlpha=(1-f)*.55;x.beginPath();x.arc(cx,cy,R*(.3+f*.85),0,7);x.stroke()}
+    x.fillStyle="#eafaff";
+    for(let i=0;i<14;i++){const an=i*2.4+t*.25*(i%2?1:-1),d=R*(.45+((i*.137+t*.06)%.75));x.globalAlpha=.25+.55*Math.abs(Math.sin(t*3+i));x.fillRect(cx+Math.cos(an)*d,cy+Math.sin(an)*d,2,2)}
+  }
   requestAnimationFrame(desenhar);
 }
 desenhar();
@@ -755,7 +940,7 @@ h1,#estado{font-family:"Orbitron",sans-serif}
 <script>
 (()=>{
   const c=document.getElementById("defs"),h=document.createElement("h2"),p=document.createElement("small");
-  h.textContent="Privacy";p.textContent="Tasks, memory and chat stay on this device. Weather and Wikipedia searches are sent to those services. In free mode, general questions and saved memories are sent to Pollinations. With AI on, your questions go to Puter or Anthropic. The microphone uses your browser's or Puter's speech recognition. Fan project, not affiliated with Marvel.";
+  h.textContent="Privacy";c.append(Object.assign(document.createElement("small"),{textContent:"Created by Yuka."}));p.textContent="Tasks, memory and chat stay on this device. Weather and Wikipedia searches are sent to those services. In free mode, general questions and saved memories are sent to Pollinations. With AI on, your questions go to Puter or Anthropic. The microphone uses your browser's or Puter's speech recognition. Fan project, not affiliated with Marvel.";
   c.append(h,p);
   if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
@@ -1041,9 +1226,7 @@ canvas#orbe.responde{animation:onda .7s ease-out!important}
   b.onclick=()=>{
     if(!voz)g("som").click();
     sint.cancel();sint.resume();
-    const u=new SpeechSynthesisUtterance("Hello, sir. My voice is working.");u.lang="en-GB";
-    u.onstart=()=>b.textContent="Speaking…";u.onend=()=>b.textContent="Test voice";u.onerror=e=>b.textContent="Voice error: "+e.error;
-    sint.speak(u);
+    lingua="pt-PT";falar("Olá, chefe. Esta é a minha voz em português.");
     const r=[...g("defs").children].find(x=>x.textContent.startsWith("Voice:"));if(r)r.textContent="Voice: on";
     try{localStorage.setItem("som","1")}catch(e){}
   };
@@ -1087,21 +1270,142 @@ canvas#orbe.responde{animation:onda .7s ease-out!important}
 (()=>{
   const b=document.createElement("button"),n=document.createElement("small");
   b.type="button";b.textContent="Download offline AI";
-  n.textContent="Free and unlimited. Large download (about 1 GB), use Wi-Fi. Less capable than online AI and may not run on some phones.";
+  n.textContent="Free and unlimited. Large download (up to about 1 GB), use Wi-Fi. Less capable than online AI and may not run on some phones.";
   document.getElementById("chave").after(b,n);
-  const modelo=/iphone|ipad|android/i.test(navigator.userAgent)?"Llama-3.2-1B-Instruct-q4f16_1-MLC":"Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+  const movel=/iphone|ipad|android/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&innerWidth<1200;
+  const guardar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},ler=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
   let ocupada=false;
+  const falhou=t=>{n.textContent="Failed: "+t;msg("Offline AI failed: "+t);b.textContent="Download offline AI"};
   b.onclick=async()=>{
     if(ocupada||window.motorLocal)return;
-    if(!navigator.gpu){n.textContent="This browser can't run offline AI (no WebGPU). Update iOS or try Chrome on a PC.";return}
     ocupada=true;b.textContent="Starting…";
     try{
+      const placa=await navigator.gpu?.requestAdapter();
+      if(!placa){falhou("this browser has no WebGPU. Update your system, or use Chrome on a PC.");ocupada=false;return}
+      const f16=placa.features.has("shader-f16"),fim=(f16?"q4f16_1":"q4_1")+"-MLC";
+      const modelos=movel?["Qwen2.5-0.5B-Instruct-"+fim]:["Qwen2.5-1.5B-Instruct-"+fim,"Qwen2.5-0.5B-Instruct-"+fim];
       const lib=await import("https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm");
-      window.motorLocal=await lib.CreateMLCEngine(modelo,{initProgressCallback:p=>{b.textContent="Downloading "+Math.round(p.progress*100)+"%";n.textContent=p.text}});
-      b.textContent="Offline AI: ready";n.textContent="Ask me anything, sir.";msg("Offline AI is ready, sir.");
-    }catch(e){b.textContent="Download offline AI";n.textContent="Failed: "+(e?.message||e)}
+      guardar("aCarregar","1");let erro;
+      for(const modelo of modelos){
+        try{window.motorLocal=await lib.CreateMLCEngine(modelo,{initProgressCallback:p=>{b.textContent="Loading "+Math.round(p.progress*100)+"%";n.textContent=p.text;const el=document.getElementById("estado");if(el)el.textContent="AI "+Math.round(p.progress*100)+"%"}});break}
+        catch(e){erro=e}
+      }
+      guardar("aCarregar","");
+      if(!window.motorLocal)throw erro;
+      guardar("iaLocal","1");b.textContent="Offline AI: ready";n.textContent="Ask me anything, sir.";estado(0);msg("Offline AI is ready, sir.");
+    }catch(e){guardar("aCarregar","");estado(0);falhou(e?.message||String(e))}
     ocupada=false;
   };
+  if(ler("aCarregar")){guardar("aCarregar","");guardar("iaLocal","");msg("The offline AI closed the page last time. This device may not have enough memory for it.")}
+  else if(ler("iaLocal"))setTimeout(()=>b.onclick(),4000);
+})();
+</script>
+<style>
+#hud span,#f,header{position:relative}
+#hud span::after,header::after{content:"";position:absolute;bottom:0;left:0;width:30%;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);animation:feixe 2.8s linear infinite}
+#hud span:nth-child(3)::after{animation-delay:.6s}#hud span:nth-child(4)::after{animation-delay:1.2s}
+header::after{bottom:-1px;animation-duration:5s}
+@keyframes feixe{from{left:-30%}to{left:100%}}
+#hud span{overflow:hidden}
+@media(prefers-reduced-motion:reduce){#hud span::after,header::after{display:none}}
+</style>
+<script>
+(()=>{
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const sinais="01ABCDEF<>/#%$";
+  const descodificar=el=>{
+    const final=el.textContent;let i=0;
+    const r=setInterval(()=>{
+      i+=2;
+      if(i>=final.length){clearInterval(r);el.textContent=final;return}
+      el.textContent=final.slice(0,i)+final.slice(i).replace(/\S/g,()=>sinais[Math.random()*sinais.length|0]);
+    },40);
+    setTimeout(()=>{clearInterval(r);el.textContent=final},1200);
+  };
+  const h=document.querySelector("h1");
+  setTimeout(()=>descodificar(h),3500);setInterval(()=>descodificar(h),20000);
+})();
+</script>
+<style>
+#descer{position:fixed;right:20px;z-index:6;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 170px)}
+#descer[hidden]{display:none}
+#log .m.eu .repetir{display:inline-block;float:left;min-height:24px;padding:0 10px 0 0;margin:0;border:0;background:none;box-shadow:none;color:var(--warm);font-size:11px}
+</style>
+<script>
+(()=>{
+  const log=document.getElementById("log"),d=document.createElement("button");
+  d.id="descer";d.type="button";d.textContent="↓";d.setAttribute("aria-label","Latest message");d.hidden=true;document.body.append(d);
+  d.onclick=()=>{log.scrollTop=log.scrollHeight};
+  log.addEventListener("scroll",()=>{d.hidden=log.scrollHeight-log.scrollTop-log.clientHeight<120},{passive:true});
+  const enfeitar=()=>{
+    for(const m of log.querySelectorAll(".m.eu")){
+      if(m.querySelector(".repetir"))continue;
+      const b=document.createElement("button");b.type="button";b.className="repetir";b.textContent="↻ Again";
+      b.onclick=()=>enviar(m.firstChild.textContent);m.append(b);
+    }
+  };
+  new MutationObserver(enfeitar).observe(log,{childList:true});enfeitar();
+})();
+</script>
+<style>
+#estado.legenda{text-transform:none;letter-spacing:.03em;font-size:.85rem;white-space:nowrap;overflow:hidden;max-width:100%;min-height:1.9em;color:#dff6ff}
+#estado.legenda::before,#estado.legenda::after{content:none}
+#estado.legenda b{color:var(--warm);text-shadow:0 0 10px var(--warm)}
+</style>
+<script>
+(()=>{
+  const sint=window.speechSynthesis;if(!sint)return;
+  const falarBase=sint.speak.bind(sint),el=document.getElementById("estado");
+  let atual=0;
+  sint.speak=u=>{
+    const texto=(u.text||"").trim();
+    if(!texto||u.volume===0)return falarBase(u);
+    const palavras=[...u.text.matchAll(/\S+/g)].map(m=>({p:m[0],i:m.index,s:Math.max(1,(m[0].match(/[aeiouyáàâãéêíóôõúü]+/gi)||[]).length)}));
+    const meu=++atual;let n=-1,relogio=null,pulsos=[];
+    const fim=()=>{clearTimeout(relogio);pulsos.forEach(clearTimeout);if(meu!==atual)return;el.classList.remove("legenda");estado(modo===2?0:modo)};
+    const dizer=i=>{
+      if(meu!==atual||i>=palavras.length)return;
+      clearTimeout(relogio);pulsos.forEach(clearTimeout);n=i;const w=palavras[i];
+      pulsos=Array.from({length:w.s},(_,k)=>setTimeout(()=>{pico=k?.7:1;ultimoPico=performance.now()},k*165/(u.rate||1)));
+      el.classList.add("legenda");el.textContent="";
+      let ini=0,len=0;for(let k=0;k<=i;k++){if(k>ini&&(len+palavras[k].p.length>30||/[.!?]$/.test(palavras[k-1].p))){ini=k;len=0}len+=palavras[k].p.length+1}
+      for(let k=ini,c=0;k<palavras.length;k++){const x=palavras[k];c+=x.p.length+1;if(k>i&&(c>31||/[.!?]$/.test(palavras[k-1].p)))break;const e=document.createElement(k===i?"b":"span");e.textContent=x.p+" ";if(k>i)e.style.opacity=".35";el.append(e)}
+      const pausa=/[.!?]$/.test(w.p)?380:/[,;:]$/.test(w.p)?200:0;
+      relogio=setTimeout(()=>dizer(n+1),(90+w.s*165+pausa)/(u.rate||1));
+    };
+    u.addEventListener("start",()=>dizer(0));
+    u.addEventListener("boundary",e=>{if(e.name&&e.name!=="word")return;let i=palavras.findIndex(w=>e.charIndex>=w.i&&e.charIndex<w.i+w.p.length);if(i>=0&&i!==n)dizer(i)});
+    u.addEventListener("end",fim);u.addEventListener("error",fim);
+    falarBase(u);
+  };
+})();
+</script>
+<script>window.estiloFala="ripples";</script>
+<style>
+#ajuda{width:min(440px,92vw);max-height:82vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:16px}
+#ajuda h2{font:11px "Orbitron",sans-serif;letter-spacing:.2em;color:var(--glow);margin:16px 0 8px;text-transform:uppercase}
+#ajuda div{display:flex;flex-wrap:wrap;gap:6px}
+#ajuda div button{font-size:13px;padding:8px 12px;min-height:40px}
+#ajuda>button{width:100%;margin-top:16px}
+</style>
+<dialog id="ajuda" aria-label="Commands"></dialog>
+<script>
+(()=>{
+  const d=document.getElementById("ajuda");
+  const grupos={"Day":["que horas são","que tempo está em Lisboa","pôr do sol","próximo feriado","o que aconteceu hoje"],
+    "Tools":["10 km em milhas","50 euros em dólares","horas em Tóquio","inicia o cronómetro","para o cronómetro","gera uma palavra-passe","traduz bom dia para inglês"],
+    "Lists and timers":["mostra a lista de compras","show my tasks","temporizador 5 minutos"],
+    "Fun":["adivinha","jogo de adivinhar o número","pedra","curiosidade","conta-me uma piada","motivação"]};
+  for(const[t,l]of Object.entries(grupos)){
+    const h=document.createElement("h2"),c=document.createElement("div");h.textContent=t;
+    for(const q of l){const b=document.createElement("button");b.type="button";b.textContent=q;b.onclick=()=>{d.close();enviar(q)};c.append(b)}
+    d.append(h,c);
+  }
+  const f=document.createElement("button");f.type="button";f.textContent="Close";f.onclick=()=>d.close();d.append(f);
+  const a=document.createElement("button");a.type="button";a.setAttribute("aria-label","All commands");
+  a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="pointer-events:none"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>All';
+  a.onclick=()=>d.showModal();document.querySelector("nav").prepend(a);
+  document.querySelector("nav").scrollLeft=0;
 })();
 </script>
 </body>
