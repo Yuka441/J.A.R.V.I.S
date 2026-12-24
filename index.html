@@ -189,6 +189,28 @@ dialog::backdrop{background:#01060ccc;-webkit-backdrop-filter:blur(6px);backdrop
 #painelDef form button,#ajuda>button{width:100%;margin-top:14px;border-radius:12px;border-color:var(--glow);letter-spacing:.14em;text-transform:uppercase}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 </style>
+<style id="suave">
+html body button,html body input{transition:transform .18s,box-shadow .25s,border-color .25s,background-color .25s,opacity .25s}
+html body header button,html body nav button,html body #hud span,html body #f,html body #painelPc section,html body #defs>button,html body #ajuda div button{background:linear-gradient(160deg,color-mix(in srgb,var(--glow) 12%,transparent),#06192899)!important;border:1px solid color-mix(in srgb,var(--glow) 24%,transparent)!important;box-shadow:0 8px 24px #0006,inset 0 1px 0 color-mix(in srgb,var(--glow) 20%,transparent)!important;clip-path:none!important;border-radius:16px!important}
+html body header{border:0} html body header::after{opacity:.5}
+html body header button{border-radius:999px!important}
+html body nav{gap:8px}
+html body button:active{transform:scale(.95)!important}
+html body #hud span{border-top:1px solid color-mix(in srgb,var(--glow) 45%,transparent)!important;font-variant-numeric:tabular-nums}
+html body #estado{border:1px solid #ffb54733;border-radius:999px;background:#ffb5470d}
+html body #log .m{background:linear-gradient(160deg,color-mix(in srgb,var(--glow) 12%,transparent),#06192899)!important;border:1px solid color-mix(in srgb,var(--glow) 24%,transparent)!important;box-shadow:0 8px 24px #0006,inset 0 1px 0 color-mix(in srgb,var(--glow) 20%,transparent)!important;clip-path:none!important;border-radius:18px 18px 18px 6px!important}
+html body #log .m.eu{border-radius:18px 18px 6px 18px!important;background:linear-gradient(200deg,#ffb54724,#0a1a2699)!important;border-color:#ffb54740!important}
+html body #log .acoes button{clip-path:none;border-radius:999px;background:none;border:0;box-shadow:none}
+html body #f{border-radius:999px!important;padding:6px!important}
+html body #f input{border:0!important;box-shadow:none}
+html body #f:focus-within{border-color:color-mix(in srgb,var(--glow) 70%,transparent)!important;box-shadow:0 0 22px color-mix(in srgb,var(--glow) 28%,transparent)!important}
+html body #f>button:last-child{border-radius:999px!important}
+html body #painelPc input{border-radius:12px}
+html body dialog{border-radius:28px!important}
+html body #log{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--glow) 30%,transparent) transparent}
+@media(min-width:900px){html body #log{border-radius:24px;border-color:color-mix(in srgb,var(--glow) 18%,transparent)}html body button:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){html body button,html body input{transition:none}}
+</style>
 </head>
 <body>
 <dialog id="painelSessao" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:min(320px,90vw)">
