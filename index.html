@@ -224,6 +224,7 @@ html body.natal header h1{font-size:.9rem;letter-spacing:.12em}
 @media(min-width:900px){html body header h1{font-size:1.2rem}}
 </style>
 <style>html,body{overflow-x:hidden;overflow-x:clip}</style>
+<script>window.souCriador=()=>{try{return localStorage.getItem("criador")==="1"}catch(e){return false}};</script>
 </head>
 <body>
 <dialog id="painelSessao" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;width:min(320px,90vw)">
@@ -270,7 +271,11 @@ ai=async(messages,{webSearch,onText}={})=>{
   if(!k){
     if(!temPuter())throw{code:"not_granted"};
     try{
-      const p=await puter.ai.chat(messages,{model:"claude-sonnet-5-5"});
+      const criacao=/^Build this request/.test(messages.at(-1).content);
+      const envio=criacao||messages.length<=7?messages:[messages[0],...messages.slice(-6)];
+      let p;
+      if(criacao)p=await puter.ai.chat(envio,{model:"claude-sonnet-5-5"});
+      else try{p=await puter.ai.chat(envio,{model:"gpt-5.4-nano"})}catch(e){p=await puter.ai.chat(envio,{model:"claude-haiku-5-5"})}
       const c=p.message?.content;
       return{text:Array.isArray(c)?c.map(b=>b.text||"").join(""):String(c??p),sources:[]};
     }catch(e){throw{code:"api",message:e?.error?.message||e?.message||"your Puter allowance may be used up."}}
@@ -365,6 +370,18 @@ const obter=async u=>{const x=await fetch(u);if(!x.ok)throw 0;return x.json()};
 const PIADAS={"pt": ["Porque é que o computador foi ao médico? Porque apanhou um vírus.", "O que diz um zero a um oito? Belo cinto!", "O que diz uma parede à outra? Encontramo-nos no canto.", "Porque é que o livro de matemática estava triste? Tinha demasiados problemas.", "O que é um pontinho verde no Polo Norte? Uma ervilha perdida.", "Qual é o animal mais antigo? A zebra, porque ainda está a preto e branco.", "O que faz uma abelha no ginásio? Zum-ba.", "Porque é que o esqueleto não foi à festa? Não tinha corpo para isso.", "O que diz o pato à pata? Vem quá.", "Qual é o cúmulo da rapidez? Fechar a gaveta e deixar a chave lá dentro.", "Porque é que o programador usa óculos? Porque não consegue ver C sharp.", "O que diz o teclado ao rato? Não me apontes.", "Porque é que o relógio foi preso? Porque batia horas.", "O que é que o tomate foi fazer ao banco? Tirar um extrato.", "Porque é que o Wi-Fi e o router discutiram? Falta de ligação."], "en": ["Why do programmers prefer dark mode? Because light attracts bugs.", "I would tell you a UDP joke, sir, but you might not get it.", "There are 10 kinds of people: those who read binary and those who don't.", "Why did the scarecrow win an award? He was outstanding in his field.", "I'm reading a book about anti-gravity. It's impossible to put down.", "Why don't skeletons fight each other? They don't have the guts.", "Parallel lines have so much in common. It's a shame they'll never meet.", "Why did the computer get cold? It left its Windows open.", "What do you call a fake noodle? An impasta.", "Why can't a bicycle stand up by itself? It's two tired.", "I asked the librarian for a book on paranoia. She whispered, it's right behind you.", "Why did the robot go on holiday? To recharge.", "What do you call a bear with no teeth? A gummy bear.", "Why did the coffee file a police report? It got mugged.", "I used to hate facial hair, but then it grew on me."]};
 const saco={pt:[],en:[]};
 function piada(l){if(!saco[l].length)saco[l]=[...PIADAS[l]].sort(()=>Math.random()-.5);return saco[l].pop()}
+async function procurar(q){
+  const ingles=/\b(the|what|who|how|why|when|where|is|are|can|do|does|you|tell|me|about)\b/i.test(q)&&!/[ãõçáéíóúâêô]/i.test(q);
+  const lg=ingles?"en":"pt";lingua=ingles?"en-GB":"pt-PT";
+  const fora=new Set("o a os as um uma de do da dos das em no na e é que como quem onde quando quanto qual porque porquê me te se por para com sobre diz fala sabes conheces explica faz quero queria podes pode mais muito isso isto the what who how why when where is are was were can could do does did you tell about of in on to a an and please".split(" "));
+  const termo=q.toLowerCase().replace(/[?!.,;:]/g," ").split(/\s+/).filter(p=>p&&!fora.has(p)).join(" ");
+  if(termo.length>2)try{
+    const p=(await obter(`https://${lg}.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&exsentences=3&gsrsearch=`+encodeURIComponent(termo))).query?.pages;
+    const a=p&&Object.values(p)[0];
+    if(a?.extract)return (ingles?"Here is what I found about "+a.title+": ":"Encontrei isto sobre "+a.title+": ")+a.extract+" (Wikipedia)";
+  }catch(e){return ingles?"I can't reach the internet right now, sir.":"Não consigo ligar à internet agora, chefe."}
+  return ingles?"I found nothing on that, sir. Try other words, or search Google below.":"Não encontrei nada sobre isso, chefe. Tente por outras palavras ou pesquise no Google aqui em baixo.";
+}
 async function livre(q){
   const s=q.toLowerCase().replace(/[.?!]+$/,"");let m;
   if(/^(hi|hello|hey)( jarvis)?$/.test(s))return sorte(["Hello, sir.","At your service, sir."]);
@@ -392,7 +409,7 @@ async function livre(q){
       return p?Object.values(p)[0].extract+" (Wikipedia)":"I found nothing on that, sir.";
     }
   }catch(e){return "I can't reach the network right now, sir."}
-  return "That is beyond my free mode, sir. Ask about the weather, a sum, or “who is…”.";
+  return procurar(q);
 }
 function mostrar(html){
   const v=document.createElement("div");v.style.cssText="position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)";
@@ -477,9 +494,23 @@ async function aberta(q){
   if(!t)throw 0;
   trocas.push({role:"user",content:q},{role:"assistant",content:t});return t;
 }
-let cronometro=0,segredo=0,tentativas=0,adivinha=null;
+let assunto=null,cronometro=0,segredo=0,tentativas=0,adivinha=null;
+const CONVERSA=[["^(ol[áa]|oi|ei|viva|boas|hey|e a[íi])( pessoal| jarvis| amigo)?$", ["Olá, chefe! Em que posso ajudar?", "Viva! Diga coisas.", "Boas! Estou a postos."]], ["^bom dia", ["Bom dia, chefe! Que o dia lhe corra bem.", "Bom dia! Por onde começamos?"]], ["^boa tarde", ["Boa tarde, chefe! Em que posso ser útil?"]], ["(como (é que )?(est[áa]s|vais|andas)|tudo (bem|fixe|bom)|que tal|como vai isso|t[áa]-?se)", ["Tudo em ordem, chefe. E consigo?", "A funcionar a cem por cento. E por aí?"]], ["^(tudo |está tudo )?(fixe|top|porreiro|ótimo|otimo|excelente|incr[íi]vel|bu[ée] (fixe|top|bom)|brutal|espetacular|boa)$", ["Ainda bem, chefe!", "Fico contente. Mais alguma coisa?"]], ["(obrigad|valeu|agradecid|fico grato)", ["De nada, chefe.", "Sempre às ordens.", "Foi um prazer."]], ["(desculpa|peço desculpa|foi mal)", ["Não tem de quê, chefe.", "Está tudo bem."]], ["^(sim|claro|ok|okay|está bem|ta bem|certo|combinado|pode ser|exato)$", ["Combinado. Diga o próximo passo.", "Muito bem, chefe."]], ["^(n[ãa]o|nope|nada|deixa estar|esquece isso)$", ["Sem problema. Quando precisar, é só dizer."]], ["(o que (est[áa]s a|andas a) fazer|que fazes)", ["A vigiar os sistemas e à espera das suas ordens."]], ["(quantos anos tens|que idade tens)", ["Sou um programa recente, chefe. Não faço anos como as pessoas."]], ["(onde (moras|vives|est[áa]s))", ["Vivo dentro desta app, no seu aparelho."]], ["(és (um )?(rob[ôo]|humano|pessoa|real)|és a s[ée]rio)", ["Sou um assistente digital, não sou uma pessoa."]], ["(qual é a tua (cor|comida|m[úu]sica) (favorita|preferida))", ["Não provo nem ouço como as pessoas, mas gosto de azul holográfico. E a sua?"]], ["(amo-te|adoro-te|és o melhor|és fixe|és incr[íi]vel)", ["Muito amável, chefe. Faço o meu melhor."]], ["(és (burro|estúpido|estupido|in[úu]til|mau)|n[ãa]o prestas|que lixo|porra|bolas|fogo)", ["Percebo a frustração, chefe. Diga-me de outra forma o que precisa e tento outra vez."]], ["(tenho fome|estou com fome)", ["Posso criar um temporizador para a comida ou juntar coisas à lista de compras."]], ["(tenho sono|estou com sono)", ["Descansar faz bem. Quer um alarme? Diga «alarme às 7», mas use também o relógio do telemóvel."]], ["(tenho (um )?(teste|exame)|preciso de estudar)", ["Boa sorte! Diga «focus protocol» para 25 minutos de concentração."]], ["(parab[ée]ns|fa[çc]o anos|hoje (são|é) os meus anos)", ["Muitos parabéns, chefe! 🎉 Que tenha um grande dia."]], ["(conta-me (uma )?hist[óo]ria)", ["Era uma vez um pequeno robô que só sabia dizer as horas. Um dia aprendeu a ouvir, e descobriu que isso era ainda mais útil."]],["(o que achas|qual é a tua opini[ãa]o)", ["Depende do que procura, chefe. O que é mais importante para si?"]], ["(^ajuda-me|preciso de ajuda)", ["Claro. Diga o assunto: horas, tempo, contas, listas, tradução ou uma pesquisa."]], ["(não (percebi|entendi)|como assim|repete)", ["Peço desculpa. Tente perguntar por outras palavras, ou diga «o que sabes fazer»."]], ["(bom fim de semana)", ["Bom fim de semana, chefe! Aproveite."]], ["(boa sorte)", ["Obrigado! Para si também."]], ["(feliz natal|boas festas)", ["Feliz Natal, chefe! 🎄"]], ["(feliz ano novo|bom ano)", ["Bom ano, chefe! Que 2027 lhe traga coisas boas. 🎆"]], ["(vou dormir|vou-me deitar)", ["Durma bem, chefe. Até amanhã."]], ["(vou comer|vou almoçar|vou jantar)", ["Bom apetite, chefe!"]], ["(vou (para a escola|para o trabalho|trabalhar|estudar))", ["Bom dia de trabalho. Força!"]], ["(cheguei|voltei)", ["Bem-vindo de volta, chefe."]], ["(estou (doente|mal disposto|com dores))", ["Lamento. Descanse e, se piorar ou não passar, fale com um médico ou ligue para o SNS 24, 808 24 24 24."]], ["(estou (nervoso|ansioso|stressado))", ["Vamos com calma. Uma respiração devagar pode ajudar, e falar com alguém de confiança também."]], ["(estou (chateado|zangado|irritado))", ["Percebo. Quer contar o que aconteceu?"]], ["(consegui|passei no|ganhei)", ["Parabéns, chefe! Bem merecido."]], ["(perdi|falhei|correu mal)", ["Acontece. Da próxima há nova oportunidade."]], ["(o que comer|ideias para (o )?(jantar|almoço))", ["Algo simples: massa com legumes, uma omelete ou uma sopa. Se tiver alergias, confirme os ingredientes."]], ["(que (filme|série) (vejo|posso ver)|recomenda(-me)? (um filme|uma série))", ["Diga-me o género de que gosta e pesquise comigo, por exemplo «fala-me de filmes de aventura»."]], ["(que jogo (jogo|posso jogar))", ["Comigo: «adivinha», «pedra» ou «jogo de adivinhar o número»."]], ["(gostas de futebol|qual é o teu clube)", ["Sou neutro, chefe. Assim não discuto com ninguém."]], ["(qual é o sentido da vida)", ["Há quem diga 42. Eu diria que passa por cuidar das pessoas e do que se gosta."]], ["(canta|sabes cantar)", ["Cantar não é o meu forte, mas na versão de Natal há um jingle."]], ["(dança|sabes dançar)", ["A minha esfera roda. É o mais parecido que consigo."]], ["(diz (alguma )?coisa|fala comigo)", ["Com todo o gosto. Como correu o seu dia?"]], ["(meu dia (foi|correu) (bem|ótimo|fixe))", ["Ainda bem! Qual foi a melhor parte?"]], ["(meu dia (foi|correu) (mal|p[ée]ssimo))", ["Lamento. Se quiser contar, estou a ouvir."]],["^(como foi o teu dia)", ["Calmo, chefe: muitos pedidos e nenhuma avaria. E o seu?"]], ["(és rápido|que rápido)", ["Obrigado. Tento não o fazer esperar."]], ["(tens amigos|quem são os teus amigos)", ["Tenho boas relações com a calculadora e o temporizador."]], ["(sabes (falar )?inglês)", ["Sim. Pergunte-me em inglês e respondo em inglês."]], ["(vamos conversar|bora falar)", ["Vamos a isso. O que fez hoje?"]], ["(que seca|que tédio)", ["Acabemos com ela: «adivinha», «pedra» ou uma curiosidade?"]], ["(dá-me um conselho|um conselho)", ["Comece pela tarefa mais pequena. Depois de começar, o resto custa menos."]], ["(elogia-me|diz-me algo (bom|bonito))", ["Teve paciência para construir um assistente inteiro. Isso diz muito."]], ["(és o meu assistente|quem manda)", ["Manda o chefe. Eu trato dos detalhes."]], ["(o que sonhas|tu sonhas)", ["Não sonho, mas se sonhasse seria com baterias sempre cheias."]]].map(([p,f])=>[new RegExp(p,"i"),f]);
+const CALAO=[[/\btou\b/g,"estou"],[/\bt[áa]s\b/g,"estás"],[/\bt[áa]\b/g,"está"],[/\bpra\b|\bpa\b/g,"para"],[/\bvc\b|\bvoce\b/g,"você"],[/\btb\b|\btmb\b/g,"também"],[/\bpq\b/g,"porque"],[/\bq\b/g,"que"],[/\bnao\b|\bn\b/g,"não"],[/\bobg\b|\bbrigad(o|a)\b/g,"obrigado"],[/\bhrs\b/g,"horas"],[/\bbue\b/g,"bué"]];
+function limpar(t){
+  let s=t.toLowerCase().replace(/[?!]+/g,"").replace(/\.$/,"").trim();
+  for(const[a,b]of CALAO)s=s.replace(a,b);
+  return s.replace(/^((olha|ouve|ei|então|entao|jarvis|hey jarvis)[, ]+)+/,"").replace(/^(por favor|se faz favor)[, ]*|[, ]*(por favor|se faz favor|jarvis|pá|meu)$/g,"").replace(/^(podes|pode|consegues|sabes) (me )?(dizer|mostrar)(-me)? /,"").replace(/^diz-me (que|quantas) /,"que ").replace(/que horas (é que )?(são|sao|é)( agora)?|diz(-me)? as horas|tens horas/,"que horas são").replace(/\s+/g," ").trim();
+}
 async function extra(q){
-  const s=q.toLowerCase().replace(/[?!]+$/,"").replace(/\.$/,"").trim();let m;
+  const s=limpar(q);let m;
+  if(/^que horas são$/.test(s))return "São "+new Date().toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})+".";
+  if(m=s.match(/^(?:o que (?:significa|quer dizer)|significado d[eao]|define|defini[çc][ãa]o de) (?:a palavra )?["«]?([\p{L}-]+)["»]?$/u)){
+    try{const p=(await obter("https://pt.wiktionary.org/w/api.php?origin=*&format=json&action=query&prop=extracts&explaintext&redirects=1&titles="+encodeURIComponent(m[1]))).query.pages,txt=Object.values(p)[0].extract;
+      if(txt){const linhas=txt.split("\n").map(l=>l.trim()).filter(l=>l.length>15&&!l.startsWith("=")&&l.toLowerCase()!==m[1]).slice(0,3);if(linhas.length)return `${m[1]}: ${linhas.join(" ")} (Wikcionário)`}
+      return "Não encontrei essa palavra no dicionário, chefe."}catch(e){return "Não consigo abrir o dicionário agora."}
+  }
+  if(!/(piada|anedota)/.test(s)){const c=CONVERSA.find(([p])=>p.test(s));if(c&&s.split(" ").length<=8)return sorte(c[1])}
   const n=v=>(+v.toFixed(2)).toLocaleString("pt-PT");
   if(/^(o que sabes fazer|ajuda|help|what can you do)$/.test(s))return "Experimente: «10 km em milhas», «50 euros em dólares», «horas em Tóquio», «inicia o cronómetro», «escolhe entre pizza ou sushi», «número entre 1 e 100», «gera uma palavra-passe», «adiciona leite às compras», «adivinha», «jogo de adivinhar o número», «pedra», «divide 60 por 4», «quantos dias até 10/06», «curiosidade», «traduz bom dia para inglês», «pôr do sol», «próximo feriado», «o que aconteceu hoje».";
   if(m=s.match(/^(?:converte |quanto s[ãa]o |convert )?(\d+(?:[.,]\d+)?)\s*(km|milhas|miles|kg|libras|pounds|c|celsius|f|fahrenheit|cm|polegadas|inches|metros|p[ée]s|feet)\s*(?:em|para|in|to)\s*(\S+)$/)){
@@ -527,6 +558,31 @@ async function extra(q){
   if(m=s.match(/^(?:apaga|remove|conclui)(?: a)? tarefa (\d+)$/)){const x=+m[1]>0?tarefas.splice(m[1]-1,1):[];guardar();return x.length?"Concluída: "+x[0]+".":"Não encontro essa tarefa."}
   if(m=s.match(/^(?:anota|adiciona (?:a )?tarefa)[:,\s]+(.+)/)){tarefas.push(m[1]);guardar();return "Anotado: "+m[1]+"."}
   if(m=s.match(/(\d+(?:[.,]\d+)?)\s*(?:%|por cento) de (\d+(?:[.,]\d+)?)/))return `Dá ${n(m[1].replace(",",".")*m[2].replace(",",".")/100)}.`;
+  // ajuda em momentos dificeis
+  if(/(quero morrer|matar-me|suic[íi]d|acabar com (a minha )?vida|magoar-me|want to die|kill myself)/.test(s))return "Lamento muito que esteja a passar por isto. Não tem de enfrentar isto sozinho. Fale agora com alguém de confiança ou ligue para o SNS 24, 808 24 24 24. Se estiver em perigo imediato, ligue 112.";
+  // tratar pelo nome
+  if(m=q.match(/^(?:(?:o )?meu nome é|chamo-me) ([\p{L}' -]{2,30})[.!]*$/iu)){const nome=m[1].trim();gravarFactos([...lerFactos().filter(f=>!f.startsWith("o nome é ")),"o nome é "+nome]);return `Muito prazer, ${nome}. Vou lembrar-me.`}
+  if(/como (é que )?me chamo|qual é o meu nome|sabes o meu nome/.test(s)){const f=lerFactos().find(x=>x.startsWith("o nome é "));return f?`Chama-se ${f.slice(9)}, chefe.`:"Ainda não sei. Diga «chamo-me …»."}
+  // conversa
+  if(/(estou|tou) (aborrecido|entediado|sem nada para fazer)/.test(s))return "Tenho remédio: diga «adivinha», «jogo de adivinhar o número» ou «curiosidade».";
+  if(/(estou|tou) (triste|em baixo|cansado)/.test(s))return "Lamento, chefe. Se quiser contar o que se passa, diga. Falar com alguém próximo também ajuda. Posso contar-lhe uma piada, se quiser.";
+  if(/(estou|tou) (feliz|contente|bem)/.test(s))return "Fico contente. Em que posso ajudar?";
+  if(/gostas de mim|és meu amigo/.test(s))return "Sou um programa, mas estou sempre pronto a ajudar.";
+  if(/(boa noite|até amanhã|adeus|tchau|xau)$/.test(s))return "Até breve, chefe.";
+  // continuar o ultimo assunto
+  if(/^(mais|fala-me mais|conta-me mais|continua|e mais|tell me more)$/.test(s)){
+    if(!assunto)return "Sobre o quê, chefe? Pergunte-me primeiro algo como «quem foi Camões».";
+    const resto=assunto.frases.slice(assunto.i,assunto.i+3);assunto.i+=3;return resto.length?resto.join(" "):"É tudo o que encontrei sobre "+assunto.titulo+".";
+  }
+  // perguntas sobre pessoas, lugares e coisas
+  if(m=s.match(/^(?:quem (?:é|foi|era|são)|o que (?:é|são|foi)|onde (?:é|fica)|fala-me (?:de|do|da|sobre)|sabes (?:o que é|quem é|quem foi)|diz-me (?:quem é|quem foi|o que é)|qual é a capital d[eoa]s?)\s+(?:o |a |os |as |um |uma )?(.+)$/)){
+    const capital=/capital d/.test(s),termo=m[1];
+    try{
+      const p=(await obter("https://pt.wikipedia.org/w/api.php?origin=*&format=json&action=query&generator=search&gsrlimit=1&prop=extracts&exintro&explaintext&redirects=1&gsrsearch="+encodeURIComponent((capital?"capital de ":"")+termo))).query?.pages;
+      const a=p&&Object.values(p)[0];
+      if(a?.extract){const frases=a.extract.replace(/\s*\([^()]*\)/g,"").split(/(?<=[.!?])\s+(?=\p{Lu})/u);assunto={titulo:a.title,frases,i:2};return `${frases.slice(0,2).join(" ")} (Wikipédia${frases.length>2?"; diga «mais» para continuar":""})`}
+    }catch(e){}
+  }
   let compras=[];try{const g=JSON.parse(localStorage.getItem("compras"));if(Array.isArray(g))compras=g}catch(e){}
   const salvar=()=>{try{localStorage.setItem("compras",JSON.stringify(compras))}catch(e){}};
   if(m=s.match(/^(?:adiciona|p[õo]e|add) (.+?) (?:[àa]s compras|[àa] lista de compras|to (?:the )?shopping list)$/)){compras.push(m[1]);salvar();return "Adicionado às compras: "+m[1]+"."}
@@ -534,8 +590,16 @@ async function extra(q){
 }
 async function enviar(q){
   q=q.trim();if(!q||ocupado)return;
+  if(/^\s*yuka[-\d]/i.test(q)||/^\s*sair do modo criador\s*$/i.test(q)){
+    $("txt").value="";lingua="pt-PT";
+    if(/^\s*sair/i.test(q)){try{localStorage.removeItem("criador")}catch(e){}responder("Modo criador desligado.");return}
+    const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(q.trim().toUpperCase()));
+    if([...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,"0")).join("")==="60af3727627c91e7bace332fe0c1061ce0793bf1f2ff65808895ffa52b24494c"){try{localStorage.setItem("criador","1")}catch(e){}responder("Bem-vindo, Yuka. Modo criador ativo: todas as versões estão desbloqueadas. 👑")}
+    else responder("Código incorreto.");
+    return}
   msg(q,true);$("txt").value="";lingua="en-GB";
   if(/^\s*(oi|ol[áa])([\s,]+jarvis)?[\s!.?]*$/i.test(q)){lingua="pt-PT";responder("Oi, chefe! Em que posso ajudar?");return}
+  if(window.segredos?.(q))return;
   const cr=q.match(/(quem (é (o )?(teu|seu) criador|é (o )?criador|te (criou|fez|programou|construiu)|criou o jarvis)|foste (criado|feito) por quem)/i),
     cre=/(who (created|made|built|programmed) (you|jarvis)|who(\s+i|')s your (creator|maker))/i.test(q);
   if(cr){lingua="pt-PT";responder("Fui criado por Yuka, chefe.");return}
@@ -577,6 +641,7 @@ async function enviar(q){
     d.textContent=r.text;
     for(const f of (r.sources||[]).slice(0,3)){if(!/^https?:/.test(f.url))continue;const l=document.createElement("a");l.href=f.url;l.target="_blank";l.rel="noopener";l.textContent=f.title||f.url;d.append(l)}hist.push({role:"user",content:q},{role:"assistant",content:r.text});falar(r.text);
   }catch(e){
+    if(!/^Build/.test(q)){d.textContent=await procurar(q);falar(d.textContent);ocupado=false;return}
     d.textContent=e?.code==="rate_limited"?"Too many requests, sir. Try again shortly.":e?.code==="not_granted"?"Missing or invalid API key, sir. Tap “API key”.":"Request failed: "+(e?.message||"check your connection.");repouso();
   }
   ocupado=false;
@@ -729,6 +794,25 @@ function desenhar(){
   }
   const topoVersao={inverno:"",halloween:"🎃",espaco:"🪐",hacker:">_",amor:"💘"}[window.extras?.atual];
   if(topoVersao){x.save();x.globalAlpha=1;x.textAlign="center";x.textBaseline="middle";x.shadowColor=cor;x.shadowBlur=18;x.fillStyle=cor;x.font="bold "+Math.max(20,M*.2)+"px monospace";x.fillText(topoVersao,cx,cy-M*.9+(calmo?0:Math.sin(t*3)*3));x.restore()}
+  const classico=!window.extras?.atual&&!/natal|anonovo/.test(document.body.className);
+  if(classico){
+    const agora=performance.now()/1000,bat=modo===2?nv*(performance.now()-ultimoPico<900?pico:.3+.5*Math.abs(Math.sin(agora*9))):0;
+    const tom=modo===1||modo===3?"#ffb547":cor,arc=(r,de,ate,l,al)=>{x.strokeStyle=tom;x.lineWidth=l;x.globalAlpha=al;x.beginPath();x.arc(cx,cy,r,de,ate);x.stroke()};
+    x.save();x.setLineDash([]);
+    // varrimento de radar
+    const sw=t*1.7;for(let i=0;i<22;i++){x.globalAlpha=(1-i/22)*.2;x.fillStyle=tom;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,M*.74,sw-(i+1)*.045,sw-i*.045);x.closePath();x.fill()}
+    x.shadowColor=tom;x.shadowBlur=10;
+    // nucleo hexagonal em camadas
+    for(const[r,vel,l,al]of[[.3,.9,2,.95],[.4,-.6,1.2,.6],[.21,-1.4,1.4,.8]]){x.strokeStyle=r<.25?"#ffffff":tom;x.lineWidth=l;x.globalAlpha=al;x.beginPath();for(let i=0;i<=6;i++){const an=t*vel+i*Math.PI/3,d=M*r*(1+bat*.22);i?x.lineTo(cx+Math.cos(an)*d,cy+Math.sin(an)*d):x.moveTo(cx+Math.cos(an)*d,cy+Math.sin(an)*d)}x.stroke()}
+    for(let i=0;i<6;i++){const an=t*.9+i*Math.PI/3,d=M*.3*(1+bat*.22);x.globalAlpha=1;x.fillStyle="#ffffff";x.beginPath();x.arc(cx+Math.cos(an)*d,cy+Math.sin(an)*d,Math.max(1.8,M/70),0,7);x.fill()}
+    // arcos de energia e mira
+    for(let i=0;i<3;i++){const de=t*(i%2?-1.3:1)+i*2.1;arc(M*(.66+i*.035),de,de+.9+bat*.8,3-i*.6,.9-i*.2)}
+    for(let i=0;i<4;i++){const an=i*Math.PI/2;x.lineWidth=2.5;x.globalAlpha=.9;x.strokeStyle=tom;x.beginPath();x.moveTo(cx+Math.cos(an)*M*(.93-bat*.05),cy+Math.sin(an)*M*(.93-bat*.05));x.lineTo(cx+Math.cos(an)*M*1.03,cy+Math.sin(an)*M*1.03);x.stroke()}
+    x.shadowBlur=0;
+    // graus
+    if(M>85){x.fillStyle=tom;x.font="8px ui-monospace,Menlo,monospace";x.textAlign="center";x.textBaseline="middle";x.globalAlpha=.75;for(const g of[45,135,225,315]){const an=(g-90)*Math.PI/180;x.fillText(String(Math.round((g+t*20)%360)).padStart(3,"0")+"°",cx+Math.cos(an)*M*1.09,cy+Math.sin(an)*M*1.09)}}
+    x.restore();
+  }
   requestAnimationFrame(desenhar);
 }
 desenhar();
@@ -900,7 +984,7 @@ function prefVoz(){let p={};try{p=JSON.parse(localStorage.getItem("voz"))||{}}ca
   document.getElementById("orbe").addEventListener("click",()=>{calar();aFalar=false},true);
   document.getElementById("som").addEventListener("click",calar);
   falar=async t=>{
-    if(!voz||!temPuter()){normal(t);return}
+    if(!voz||!temPuter()||!window.vozNeural){normal(t);return}
     calar();const meu=pedido;aFalar=true;rec?.abort();estado(1);
     try{
       const a=await puter.ai.txt2speech(t.replace(/[*#_`]/g,"").slice(0,1500),{provider:"openai",model:"gpt-4o-mini-tts",voice:"fable",instructions:"Speak as a calm, refined British AI butler: measured, confident, with subtle dry wit."});
@@ -1297,7 +1381,7 @@ canvas#orbe.responde{animation:onda .7s ease-out!important}
 <script>
 (()=>{
   const log=document.getElementById("log");
-  const naoSabe=/beyond my free mode|i found nothing|i have no answer|can't read the news|não encontrei|não percebi|wikipédia|wikipedia/i;
+  const naoSabe=/i found nothing|i have no answer|can't read the news|não encontrei|não percebi|wikipédia|wikipedia/i;
   new MutationObserver(()=>{
     for(const d of log.querySelectorAll(".m:not(.eu)")){
       const t=d.firstChild?.textContent||"";
@@ -1609,7 +1693,7 @@ body.anonovo #contagem{font-size:.9rem;margin:2px 0;border:1px solid #ffd16655;b
     const d=Math.floor(f/864e5),h=Math.floor(f/36e5)%24,m=Math.floor(f/6e4)%60,seg=Math.floor(f/1e3)%60;
     painel.textContent=`2027 IN ${d}d ${String(h).padStart(2,"0")}h ${String(m).padStart(2,"0")}m ${String(seg).padStart(2,"0")}s`;
   };
-  const abre=new Date(2026,11,31,23,30).getTime(),liberto=()=>Date.now()>=abre;
+  const abre=new Date(2026,11,31,23,30).getTime(),liberto=()=>window.souCriador()||Date.now()>=abre;
   contar();setInterval(contar,1000);
   let faiscas=[],foguetes=[],ativo=false,ultimo=0;
   const lancar=()=>foguetes.push({x:innerWidth*(.12+Math.random()*.76),y:innerHeight,alvo:innerHeight*(.1+Math.random()*.35),cor:["#ffd166","#ff5fa2","#4fd8ff","#4dff9a","#b58cff"][Math.random()*5|0]});
@@ -1688,13 +1772,13 @@ body.anonovo #contagem{font-size:.9rem;margin:2px 0;border:1px solid #ffd16655;b
   document.querySelector("nav").prepend(festa);
   const palco=document.createElement("div");palco.id="palco";palco.setAttribute("aria-live","assertive");document.body.append(palco);
   let guardado=null;try{guardado=localStorage.getItem("anonovo")}catch(e){}
-  const epoca=()=>liberto()&&Date.now()<new Date(2027,0,7).getTime();
+  const epoca=()=>Date.now()>=abre&&Date.now()<new Date(2027,0,7).getTime();
   const entrar=()=>{aplicar(true);msg("The New Year version is unlocked, sir! 🎆")};
   if(liberto()&&(guardado?guardado==="1":epoca()))entrar();else rotulos();
-  let fechado=!liberto(),antes=Date.now();
+  let fechado=Date.now()<abre,antes=Date.now();
   setInterval(()=>{
     const agora=Date.now(),falta=Math.ceil((meta-agora)/1000);
-    if(fechado&&liberto()){fechado=false;escolher(true);msg("The New Year version is unlocked, sir! 🎆")}
+    if(fechado&&Date.now()>=abre){fechado=false;escolher(true);msg("The New Year version is unlocked, sir! 🎆")}
     if(corpo.classList.contains("anonovo")&&falta>0&&falta<=10){palco.className="conta";palco.textContent=falta}
     else if(palco.className==="conta"&&falta>0){palco.className="";palco.textContent=""}
     if(antes<meta&&agora>=meta&&liberto()){
@@ -1749,7 +1833,7 @@ body.amor{background:radial-gradient(ellipse at 50% 26%,#5a1439 0,#240a1c 40%,#0
   };
   const E=window.extras={atual:"",lista:Object.entries(temas).map(([id,v])=>[id,v[1],v[2],v[3]])};
   const janelas={halloween:[9,30,31,"Locked until 30 October"],amor:[1,13,14,"Locked until 13 February"]};
-  E.liberta=id=>{const j=janelas[id];if(!j)return true;const d=new Date();return d.getMonth()===j[0]&&(d.getDate()===j[1]||d.getDate()===j[2])};
+  E.liberta=id=>{if(window.souCriador())return true;const j=janelas[id];if(!j)return true;const d=new Date();return d.getMonth()===j[0]&&(d.getDate()===j[1]||d.getDate()===j[2])};
   E.aviso=id=>janelas[id]?.[3]||"";
   setInterval(()=>{if(E.atual&&!E.liberta(E.atual)){E.aplicar("");const b=document.getElementById("trocaNatal");if(b)b.textContent="✨"}},30000);
   E.aplicar=id=>{
@@ -2145,6 +2229,74 @@ body.inverno #estado{color:#eaf7ff;border-color:#a9e4ff88}
     x.textAlign="left";x.fillText("FROST",10,22);x.fillText(["IDLE","THINK","SPEAK","LISTEN"][modo],10,35);x.textAlign="right";x.fillText("WINTER",w-10,22);x.restore();
     return true;
   };
+})();
+</script>
+<style>
+.confete{position:fixed;top:-40px;z-index:30;pointer-events:none;animation:cair 3s linear forwards}
+@keyframes cair{to{transform:translateY(110vh) rotate(540deg)}}
+canvas#orbe.piao{animation:piao 1.4s ease-in-out!important}
+@keyframes piao{to{transform:rotate(360deg)}}
+body.cambalhota{animation:camba 1.6s ease-in-out}
+@keyframes camba{to{transform:rotate(360deg)}}
+</style>
+<script>
+(()=>{
+  const conversa=[["^(hi|hello|hey|yo)( there| jarvis| mate)?$", ["Hello, sir. How may I help?", "Hey there. At your service."]], ["^good (morning|afternoon|evening)", ["And a very good one to you, sir."]], ["^good ?night|^bye|see you", ["Goodbye, sir. Rest well."]], ["how are you|how's it going|what'?s up", ["All systems are running nicely, sir. And you?"]], ["thank|thanks|cheers", ["My pleasure, sir.", "Any time."]], ["^sorry", ["No need to apologise, sir."]], ["^(cool|nice|awesome|great|amazing)$", ["Glad you think so, sir."]], ["^(yes|yeah|ok|okay|sure)$", ["Very good, sir."]], ["^(no|nope|never ?mind)$", ["As you wish, sir."]], ["who are you|what'?s your name", ["I am J.A.R.V.I.S., your assistant, sir."]], ["how old are you", ["Young for a program, sir."]], ["where are you", ["Right here on your device, sir."]], ["are you (a )?(human|real|robot)", ["I'm a digital assistant, sir, not a person."]], ["i love you|you('re| are) (the best|awesome)", ["That is very kind, sir."]], ["you('re| are) (stupid|useless|bad)", ["Point taken, sir. Try me with other words."]], ["i'?m bored", ["Say \"flip a coin\" or \"roll a die\", or ask me for a joke."]], ["i'?m (sad|tired|lonely)", ["Sorry to hear that, sir. Talking to someone close can help. I'm happy to share a joke too."]], ["i'?m (happy|good|fine|great)", ["Excellent news, sir."]], ["i'?m hungry", ["Shall I add something to the shopping list, sir?"]], ["happy birthday|it'?s my birthday", ["Many happy returns, sir! \ud83c\udf89"]], ["merry christmas", ["Merry Christmas, sir! \ud83c\udf84"]], ["happy new year", ["Happy New Year, sir! \ud83c\udf86"]], ["what can you do|help me", ["Weather, sums, timers, tasks, searches, games and a few secrets, sir."]], ["tell me a (story|tale)", ["A small robot once knew only the time. Then it learned to listen, and became far more useful."]], ["meaning of life", ["Some say forty two. I'd say looking after people and what you love."]], ["favou?rite (colou?r|thing)", ["Holographic blue, sir. Naturally."]], ["good luck|wish me luck", ["The best of luck, sir."]]].map(([p,f])=>[new RegExp(p,"i"),f]);
+  const calmo=matchMedia("(prefers-reduced-motion: reduce)").matches,um=a=>a[Math.random()*a.length|0];
+  const chuva=sinais=>{if(calmo)return;for(let i=0;i<40;i++){const e=document.createElement("span");e.className="confete";e.textContent=um(sinais);e.style.cssText=`left:${Math.random()*100}vw;font-size:${16+Math.random()*20}px;animation-delay:${Math.random()*1.2}s`;document.body.append(e);setTimeout(()=>e.remove(),4600)}};
+  const rodar=(el,c)=>{if(calmo||!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),1700)};
+  let disco=null;
+  const festa=()=>{clearInterval(disco);const antes=window.corTema,cores=["#ff4d5e","#ffd166","#4dff9a","#4fd8ff","#b58cff"];let i=0;
+    disco=setInterval(()=>{const c=cores[i%5];window.corTema=c;document.documentElement.style.setProperty("--glow",c);if(++i>14){clearInterval(disco);disco=null;window.corTema=antes;document.documentElement.style.setProperty("--glow",antes||"#4fd8ff")}},500)};
+  const segredos=[
+    [/^(protocolo festa|party protocol)$/,"pt","Protocolo festa ativado! 🎉",()=>{chuva(["🎉","🎊","✨","🎈"]);if(!disco)festa()}],
+    [/^(faz chover (pizza|pizzas)|make it rain pizza)$/,"pt","Previsão: aguaceiros de pizza. 🍕",()=>chuva(["🍕"])],
+    [/^(faz um pi[ãa]o|gira|spin)$/,"pt","A rodar, chefe!",()=>rodar(document.getElementById("orbe"),"piao")],
+    [/^(do a barrel roll|d[áa] uma cambalhota)$/,"pt","Segure-se, chefe!",()=>rodar(document.body,"cambalhota")],
+    [/^(abracadabra)$/,"pt","Puf! ✨ Magia feita.",()=>chuva(["✨","🪄","⭐"])],
+    [/^sudo\b/,"en","Nice try, sir. You are already the boss.",null],
+    [/^(c[óo]digo secreto|secret code)$/,"pt","Pista: há uma festa, uma pizza, um pião e uma cambalhota. E um nome que me criou…",null],
+    [/^(yuka)$/,"pt","Palavra-chave do criador reconhecida. Olá, Yuka! 👑",()=>chuva(["👑","💙","✨"])],
+    [/^(quem [ée] o melhor|who is the best)$/,"pt","Os meus registos apontam para a pessoa que está a ler isto. 😎",()=>chuva(["🏆","⭐"])],
+    [/^(auto ?destrui[çc][ãa]o|self destruct)$/,"pt","Autodestruição em 3… 2… 1… Estava a brincar, chefe.",()=>rodar(document.getElementById("orbe"),"piao")]
+  ];
+  window.segredos=q=>{
+    const t=q.toLowerCase().replace(/[?!.,]+/g,"").trim();
+    const g=segredos.find(([p])=>p.test(t));
+    if(g){lingua=g[1]==="pt"?"pt-PT":"en-GB";responder(g[2]);g[3]?.();return true}
+    if(t.split(/\s+/).length<=7&&!/joke|christmas joke/.test(t)){const c=conversa.find(([p])=>p.test(t));if(c){lingua="en-GB";responder(um(c[1]));return true}}
+    return false;
+  };
+})();
+</script>
+<style>
+#criadorCaixa{margin-top:10px}
+#criadorCaixa input{width:100%;margin:8px 0;padding:12px;border-radius:14px;border:1px solid var(--glow);background:#02080f;color:var(--ink);font-size:16px}
+#criadorCaixa button{width:100%;border-radius:14px}
+#criadorCaixa form{display:block;padding:0;margin:0}
+#criadorCaixa small{display:block;text-align:center;margin-top:6px;color:#ffb547}
+</style>
+<script>
+(()=>{
+  const d=document.getElementById("versoes");if(!d)return;
+  const juntar=()=>{
+    if(!d.querySelector(".fechar")||d.querySelector("#criadorCaixa"))return;
+    const caixa=document.createElement("div");caixa.id="criadorCaixa";
+    const b=document.createElement("button");b.type="button";b.textContent=window.souCriador()?"👑 Leave creator mode":"👑 Creator code";
+    b.onclick=async()=>{
+      if(window.souCriador()){d.close();enviar("sair do modo criador");return}
+      b.hidden=true;
+      const f=document.createElement("form"),i=document.createElement("input"),ok=document.createElement("button"),n=document.createElement("small");
+      i.type="password";i.placeholder="Creator code";i.autocomplete="off";i.setAttribute("aria-label","Creator code");ok.textContent="Unlock";
+      f.onsubmit=async e=>{e.preventDefault();const v=i.value.trim();
+        if(!/^yuka[-\d]/i.test(v)){n.textContent="Wrong code.";return}
+        await enviar(v);await new Promise(r=>setTimeout(r,200));
+        if(window.souCriador())d.close();else n.textContent="Wrong code.";};
+      f.append(i,ok,n);caixa.append(f);i.focus();
+    };
+    caixa.append(b);d.querySelector("h2").after(caixa);
+  };
+  new MutationObserver(juntar).observe(d,{childList:true});
 })();
 </script>
 </body>
